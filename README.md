@@ -3,7 +3,7 @@
 Mroczna gra survivalowa o zombie w przeglądarce (Three.js). Akcja dzieje się w 1987 roku, w bloku z wielkiej płyty.
 
 ## Jak zagrać
-Gra działa na GitHub Pages: https://erigonnn.github.io/wierzbow/
+Gra działa na GitHub Pages: https://erigonnn.github.io/Wierzbow/
 Wystarczy otworzyć stronę na komputerze albo w telefonie.
 
 Lokalnie: `python3 -m http.server` w tym katalogu, potem http://localhost:8000.
