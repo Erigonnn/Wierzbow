@@ -1013,8 +1013,8 @@ $('bEd').addEventListener('click',()=>{if(state==='play')edEnter();});
 window.__edReady=true;window.__ed={ED,edEnter,edExit,get MAP(){return MAP}};
 
 /* ---------- sound effects: recorded samples from snd/ when present, synthesized otherwise ---------- */
-// recorded sounds (freesound.org): hammering by santiago0107, searching by kooust, nomracer and niamhd00145229, shotgun by hyperix6, doors by cosmodust, jaeger2801 and iftakh
-const SNDF={hammer:['hammer.mp3'],search:['search_a.mp3','search_b.mp3','search_c.mp3','search_d.mp3','search_e.mp3'],shotgun:['shotgun.mp3'],door_open:['door_a.mp3','door_b.mp3','door_c.mp3']};const SBUF={};
+// recorded sounds (freesound.org): footsteps by Lex777 (wood), diacrusan (stone stairs), AlexMurphy53 (concrete); hammering by santiago0107, searching by kooust, nomracer and niamhd00145229, shotgun by hyperix6, doors by cosmodust, jaeger2801 and iftakh
+const SNDF={hammer:['hammer.mp3'],search:['search_a.mp3','search_b.mp3','search_c.mp3','search_d.mp3','search_e.mp3'],shotgun:['shotgun.mp3'],door_open:['door_a.mp3','door_b.mp3','door_c.mp3'],step_wood:[1,2,3,4,5,6].map(k=>'step_wood'+k+'.mp3'),step_stone:[1,2,3,4].map(k=>'step_stone'+k+'.mp3'),step_conc:[1,2,3,4,5,6].map(k=>'step_conc'+k+'.mp3')};const SBUF={};
 function sfxPreload(){for(const n in SNDF)sbuf(n);}
 function sbuf(n){if(!AC||!SNDF[n])return null;const e=SBUF[n];if(e)return e.b||null;const r=SBUF[n]={b:null};const fs=[].concat(SNDF[n]);
   Promise.all(fs.map(f=>fetch('snd/'+f).then(x=>x.arrayBuffer()).then(a=>AC.decodeAudioData(a)))).then(bs=>{r.b=bs;}).catch(()=>{});return null;}
@@ -1998,7 +1998,7 @@ function caw(d){if(!AC||d>22)return;const t=AC.currentTime+rnd(0,.1),v=.07*Math.
 const CROWSP={0:[[8,9],[-6,11],[12,13]],5:[[-24,9],[-20,-9],[-30,4]],7:[[22,1.6],[58,-2.2],[96,5],[118,-.6],[40,6.5],[75,-5.5]]};
 function crowsLevel(){for(const c of ATM.crows)scene.remove(c.g);ATM.crows=[];ATM.crowLV=LV;const L=CROWSP[LV];if(!L||(S&&S.tod==='night'))return;
   for(const[x,z]of L)for(let i=0;i<1+(Math.random()*2|0);i++){const g=crowMesh();g.position.set(x+rnd(-.8,.8),0,z+rnd(-.8,.8));g.rotation.y=rnd(0,6.3);scene.add(g);ATM.crows.push({g,st:'gr',t:rnd(0,3),v:new THREE.Vector3(),ph:rnd(0,6)});}}
-function atmTick(dt){if(!P)return;atmInit();townTick(P.root.position);const p=P.root.position,inn=inside(p)||LV===6,t=performance.now()/1000;
+function atmTick(dt){if(!P)return;atmInit();townTick(P.root.position);stepTick();const p=P.root.position,inn=inside(p)||LV===6,t=performance.now()/1000;
   // dust
   const d=ATM.dust,show=inn&&LV!==0;d.visible=show;if(show){const a=d.geometry.attributes.position.array,u=ATM.dustU;for(let i=0;i<a.length;i+=3){const x=u[i],y=u[i+1],z=u[i+2],ox=((x*10+Math.sin(t*.13+i)*.3-p.x)%10+15)%10-5,oz=((z*10+Math.cos(t*.11+i*.7)*.3-p.z)%10+15)%10-5;a[i]=p.x+ox;a[i+1]=((y*2.7+t*.02*((i%7)-3))%2.7+2.7)%2.7;a[i+2]=p.z+oz;}d.geometry.attributes.position.needsUpdate=true;}
   // leaves
@@ -2243,6 +2243,14 @@ function avenueNorth(put,R){const z0=-9.4;
   {const f=facade3d({style:'szp',w:20,floors:3,d:12,seed:119,tint:0xf0e8d8});f.position.set(129.5,0,-10.2);(BUILD||scene).add(f);
     const s=new THREE.PlaneGeometry(6,.55);s.translate(129.5,3.35,-10.0);mesh(s,M({map:signTex('SZKOŁA PODSTAWOWA NR 2','#f2efe6','#1d2a44',1024,94),roughness:.6}),0,0,0,false,false);}
 }
+
+/* ---------- footsteps: surface under the feet, stride by pace ---------- */
+const STEPSURF={parquet:'wood',parkiet2:'wood',dyw:'wood',lino:'conc',wallpaper:'wood',lastryko:'stone',terakota:'stone',trylinka:'stone',kafle:'stone',beton:'conc',chod:'conc',asf:'conc'};
+function stepSurf(p){let best=null,ba=1e9;for(const f of MAP.floors||[]){if(Math.abs(p.x-f.x)<f.w/2&&Math.abs(p.z-f.z)<f.d/2){const a=f.w*f.d;if(a<ba){ba=a;best=f;}}}
+  if(!best)return['conc',.75];const s=STEPSURF[best.t]||'conc';return[s,best.t==='dyw'?.45:1];}
+function stepTick(){if(!P||P.dead)return;const p=P.root.position,l=ATM.lp;ATM.lp=p.clone();if(!l)return;const d=Math.hypot(p.x-l.x,p.z-l.z);if(d>1)return;
+  ATM.sd=(ATM.sd||0)+d;const stride=P.run?1.05:P.sneak?.55:.74;if(ATM.sd<stride)return;ATM.sd=0;
+  const[s,k]=stepSurf(p),v=(P.run?.75:P.sneak?.18:.45)*k*(P.carry?1.2:1);sfx('step_'+s,null,null,v,true);}
 
 /* ---------- input ---------- */
 const K={};let MX=innerWidth/2,MY=innerHeight/2,MD=false,usingTouch=false,JX=0,JY=0,JA=false,dist=12.5;
