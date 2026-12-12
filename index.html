@@ -256,7 +256,7 @@ function applyDoor(D,snap){const cl=D.s.st==='closed',iB=BOX.indexOf(D.box),iO=O
   if(D.s.st==='broken'){const k=lz(D.ax,D.s.bs||D.s.side);D.pn.rotation.set(k*Math.PI/2,0,.15);D.pn.position.set(D.L/2,.04,k*1.05);D.ang=0;const wi=WALLS.indexOf(D.pn);if(wi>=0)WALLS.splice(wi,1);for(const m of D.pn.userData.mats){m.opacity=1;m.depthWrite=true;}}
   if(!snap){rebuildGrid();flowT=0;}}
 function blockedAt(b,pad){const cs=[P,...Z.filter(z=>!z.dead),...Object.values(NPCC||{}).filter(c=>c.root.parent)];return cs.some(c=>{const q=c.root.position;return q.x>b.x0-pad&&q.x<b.x1+pad&&q.z>b.z0-pad&&q.z<b.z1+pad;});}
-function toggleDoor(D){const s=D.s;if(s.st==='broken')return;if(s.lock){log('Zamknięte na klucz.');return;}
+function toggleDoor(D){const s=D.s;if(s.st==='broken')return;if(s.lock){if(s.key&&has(s.key)){s.lock=0;if(s.key==='klucze_7')flat7Open();}else{log(s.msg||'Zamknięte na klucz.');return;}}
   if(s.st==='open'){if(blockedAt(D.box,.3)){log('Coś blokuje drzwi.');return;}s.st='closed';sfx('door_close',D.cx,D.cz);}
   else{s.st='open';sfx('door_open',D.cx,D.cz);}applyDoor(D,false);}
 function doorAt(x,z){let b=null,bd=1e9;for(const D of DOORS){const d=Math.hypot(D.cx-x,D.cz-z);if(d<bd){bd=d;b=D;}}return bd<1.5?b:null;}
@@ -646,7 +646,7 @@ function mkZombie(x,z,o={}){const c=makeChar(o.look||ZLOOK[Z.length%3],true);c.r
 function spawnZ(){Z=[];if(S&&S.calm)return;for(const q of MAP.zombies)mkZombie(q.x,q.z,{lie:q.lie?true:null,runner:LV===0||LV===7?null:false});chSpawn();}
 function spawn(){newGame(null);}
 /* ---------- items / inventory ---------- */
-const HASICON=new Set('lina tasma lampa swieca papierosy zapalki baterie latarka manierka kompot butelka woda brudna_woda mlotek noz lom siekiera saperka kij rura deska_gw dubeltowka naboje srubokret konserwa jodyna tabletki ogorki wodka szmaty bandaz kombinerki apteczka plecak radio klucze gwozdzie mapa notes zegarek u_polo u_sweter u_marynarka u_bojowki u_szorty u_trampki u_trzewiki u_kapelusz u_kask u_tshirt'.split(' '));
+const HASICON=new Set('lina tasma lampa swieca papierosy zapalki baterie latarka manierka kompot butelka woda brudna_woda mlotek klucz_rur noz lom siekiera saperka kij rura deska_gw dubeltowka naboje srubokret konserwa jodyna tabletki ogorki wodka szmaty bandaz kombinerki apteczka plecak radio klucze gwozdzie mapa notes zegarek u_polo u_sweter u_marynarka u_bojowki u_szorty u_trampki u_trzewiki u_kapelusz u_kask u_tshirt'.split(' '));
 const IT={
  mlotek:{n:'Młotek',w:.8,k:'bron',dmg:1.5,dur:45,rng:1.5,spd:1.05,d:'Ciężki obuch. Celuj w głowę.'},
  noz:{n:'Nóż kuchenny',w:.3,k:'bron',dmg:1.25,dur:25,rng:1.35,spd:1.25,d:'Krótki zasięg, ale szybki. Otworzy też konserwę.'},
@@ -654,6 +654,7 @@ const IT={
  siekiera:{n:'Siekiera',w:1.6,k:'bron',dmg:3,dur:40,rng:1.7,spd:.8,d:'Jeden dobry cios zwykle wystarcza.'},
  saperka:{n:'Saperka',w:1.2,k:'bron',dmg:2,dur:55,rng:1.75,spd:.95,d:'Ostra krawędź łopatki tnie jak topór.'},
  kij:{n:'Kij bejsbolowy',w:.9,k:'bron',dmg:1.6,dur:35,rng:1.9,spd:1,d:'Długi zasięg. Rączka owinięta taśmą.'},
+ klucz_rur:{n:'Klucz do rur',w:1.3,k:'bron',dmg:1.6,dur:85,rng:1.55,spd:.95,d:'Ciężki klucz nastawny z warsztatu. Do rur, nie do ludzi.'},
  rura:{n:'Rura',w:1.4,k:'bron',dmg:1.8,dur:70,rng:1.8,spd:.9,d:'Kawał zardzewiałej rury wodociągowej.'},
  deska_gw:{n:'Deska z gwoździami',w:1.1,k:'bron',dmg:1.5,dur:18,rng:1.8,spd:1,d:'Szybko się rozpada.'},
  srubokret:{n:'Śrubokręt',w:.2,k:'bron',dmg:1,dur:20,rng:1.25,spd:1.3,d:'Lepszy niż gołe pięści.'},
@@ -708,9 +709,9 @@ const LOOT={
  lodowka:[['kompot',.4],['ogorki',.6],['konserwa',.5],['woda',.7,1,2],['wodka',.35]],
  kuchenka:[['konserwa',.7,1,2],['noz',.75],['zapalki',.6,6,20],['ogorki',.2],['swieca',.3],['butelka',.4]],
  zlew:[['szmaty',.7,1,2],['srubokret',.45],['tasma',.45],['woda',.4],['kombinerki',.3]],
- szafa:[['u_sweter',.6],['u_tshirt',.5],['u_trzewiki',.4],['u_kapelusz',.3],['plecak',.8],['dubeltowka',.3],['naboje',.5,2,6],['manierka',.3]],
+ szafa:[['u_sweter',.6],['u_tshirt',.5],['u_trzewiki',.4],['u_kapelusz',.3],['plecak',.8],['manierka',.3]],
  mebloscianka:[['tabletki',.55],['jodyna',.45],['bandaz',.5],['zegarek',.45],['notes',.6],['mapa',.5],['radio',.4],['klucze',.5],['baterie',.6],['zapalki',.4,5,15],['wodka',.3],['papierosy',.4,3,15],['swieca',.4]],
- lozko:[['kij',.55],['naboje',.3,2,4],['latarka',.25],['u_polo',.3]],
+ lozko:[['kij',.55],['latarka',.25],['u_polo',.3]],
  wersalka:[['szmaty',.5],['u_szorty',.35],['rura',.3]],
  stol:[['notes',.3],['klucze',.3],['zapalki',.3,3,8]],
  wanna:[['jodyna',.4],['bandaz',.5],['tabletki',.35],['apteczka',.25]],
@@ -727,6 +728,7 @@ function initConts(){for(const c of CONT)if(c.mesh)scene.remove(c.mesh);CONT=[];
   for(const p of MAP.props){if(p.t==='smietnik'){const c=Math.abs(Math.cos(p.r||0)),s=Math.abs(Math.sin(p.r||0)),hw=(1.8*c+s)/2,hd=(1.8*s+c)/2;CONT.push({t:'smietnik',x0:p.x-hw,x1:p.x+hw,z0:p.z-hd,z1:p.z+hd,items:null});}
     if(p.t==='auto'){const r=p.r||0,x=p.x-Math.cos(r)*2.25,z=p.z+Math.sin(r)*2.25;CONT.push({t:'auto',x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3,items:null});}}
   // a weapon is always somewhere in the flat
+  if(LV===2){const sf=CONT.find(c=>c.t==='szafa'&&c.x1<0);if(sf){if(!sf.items)sf.items=rollLoot('szafa');const k=mk('klucz_rur');k.d=rnd(.7,1);sf.items.unshift(k);}}
   const sz=CONT.find(c=>c.t==='kuchenka');if(sz&&!sz.items){sz.items=rollLoot('kuchenka');if(!sz.items.some(i=>i.id==='noz'))sz.items.push(mk('noz'));}chConts();}
 function contPt(c){if(c.dyn){const p=c.dyn.position;return{x:p.x,z:p.z};}return null;}
 function rectDist(c,x,z){if(c.dyn){const p=c.dyn.position;return Math.hypot(x-p.x,z-p.z)-.35;}const cx=Math.max(c.x0,Math.min(x,c.x1)),cz=Math.max(c.z0,Math.min(z,c.z1));return Math.hypot(x-cx,z-cz);}
@@ -822,13 +824,14 @@ function wMesh(id){const g=new THREE.Group(),B=(w,h,d,m,x,y,z)=>{const o=new THR
    case'saperka':C(.016,.5,'wood',.15);B(.13,.16,.01,'rust',0,.47,0);break;
    case'kij':C(.016,.75,'wood',.27,.035);break;
    case'rura':C(.025,.6,'rust',.22);break;
+   case'klucz_rur':B(.032,.34,.016,'red',0,.1,0);B(.036,.05,.02,'dark',0,.29,0);B(.03,.11,.026,'steel',0,.35,0);B(.085,.03,.026,'steel',.03,.41,0);B(.07,.022,.026,'steel',.026,.335,0);{const nt=C(.017,.03,'steel',.37);nt.rotation.z=Math.PI/2;nt.position.x=.012;}break;
    case'deska_gw':B(.07,.6,.025,'wood',0,.22,0);for(let k=0;k<4;k++)B(.004,.004,.08,'rust',(k%2-.5)*.04,.3+k*.08,.04);break;
    case'srubokret':C(.016,.1,'red',0);C(.004,.14,'steel',.12);break;
    case'dubeltowka':C(.016,.32,'wood',-.05,.025);C(.012,.6,'dark',.35);break;
    default:return null;}return g;}
 let HELD=null;
 // weapon sprites made from our item art: [grip x (0..1), grip y from handle end, length m, width/length, thickness m]
-const WSPR={"mlotek": [0.541, 0.12, 0.33, 0.461, 0.03], "noz": [0.379, 0.17, 0.3, 0.157, 0.012], "lom": [0.392, 0.12, 0.75, 0.255, 0.02], "siekiera": [0.578, 0.1, 0.6, 0.405, 0.03], "saperka": [0.496, 0.1, 0.62, 0.256, 0.03], "kij": [0.498, 0.1, 0.8, 0.112, 0.035], "rura": [0.506, 0.2, 0.5, 0.322, 0.045], "deska_gw": [0.5, 0.12, 0.7, 0.451, 0.025], "dubeltowka": [0.541, 0.3, 1.05, 0.176, 0.035], "srubokret": [0.5, 0.18, 0.22, 0.163, 0.02]},WSM={};
+const WSPR={"klucz_rur": [0.235, 0.2, 0.45, 0.206, 0.025], "mlotek": [0.541, 0.12, 0.33, 0.461, 0.03], "noz": [0.379, 0.17, 0.3, 0.157, 0.012], "lom": [0.392, 0.12, 0.75, 0.255, 0.02], "siekiera": [0.578, 0.1, 0.6, 0.405, 0.03], "saperka": [0.496, 0.1, 0.62, 0.256, 0.03], "kij": [0.498, 0.1, 0.8, 0.112, 0.035], "rura": [0.506, 0.2, 0.5, 0.322, 0.045], "deska_gw": [0.5, 0.12, 0.7, 0.451, 0.025], "dubeltowka": [0.541, 0.3, 1.05, 0.176, 0.035], "srubokret": [0.5, 0.18, 0.22, 0.163, 0.02]},WSM={};
 function wSprite(id){const c=WSPR[id];if(!c)return null;const[gx,gy,L,asp,th]=c,w=L*asp;
   if(!WSM[id]){const t=new THREE.TextureLoader().load('tex/w/'+id+'.webp');t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;WSM[id]=new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.6,metalness:.05});}
   const g=new THREE.Group(),geo=new THREE.PlaneGeometry(w,L);geo.translate((.5-gx)*w,(.5-gy)*L,0);const N=5;
@@ -875,7 +878,7 @@ function statTick(dt,run){const k=run?1.6:1;P.food=Math.max(0,P.food-dt*.055*k);
   if(matchT>0){matchT-=dt;matchL.position.set(P.root.position.x,1.2,P.root.position.z);matchL.intensity=(6+Math.random()*2)*Math.min(1,matchT);}else matchL.intensity=0;
   $('bFood').style.width=P.food+'%';$('bWat').style.width=P.water+'%';
   const st=[];if(P.bleed)st.push('<span style="color:#e0574a">Krwawisz</span>');else if(P.wound)st.push('Rana brudna');if(P.food<15)st.push('Głód');if(P.water<15)st.push('Pragnienie');if(weight()>cap())st.push('Przeciążenie');if(P.drunk>0)st.push('Pijany');
-  const h=P.eq.reka;st.push(h?`W ręce: ${IT[h.id].n}${IT[h.id].dur?` ${Math.round(h.d*100)}%`:h.id==='dubeltowka'?` ${h.a}/2`:''}`:'Gołe pięści');
+  const h=P.eq.reka;if(S&&S.trem>0)st.push('Drżące ręce');st.push(h?`W ręce: ${IT[h.id].n}${IT[h.id].dur?` ${Math.round(h.d*100)}%`:h.id==='dubeltowka'?` ${h.a}/2`:''}`:'Gołe pięści');
   if(has('zegarek')){const m=Math.floor(CLOCK)%1440;st.unshift(`Godz. ${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);}
   $('st').innerHTML=st.join(' · ');}
 window.__inv={tryUse,showInv,hideInv,equip,mk,attack:()=>attack(),get CONT(){return CONT},get SRCH(){return SRCH},get OPEN(){return OPEN},setW:(r,p)=>{WROT=r;WPOS=p;setHeld();},nearCont,biteZ};
@@ -1092,7 +1095,7 @@ const STEPS={
  attack:['Odeprzyj atak na klatce',['Nie daj się otoczyć. Wycofaj się w wąskie przejście, żeby podchodzili po jednym.','Nie daj się otoczyć. Wycofaj się w wąskie przejście, żeby podchodzili po jednym.']],
  free:['Przetrwaj. Ciąg dalszy fabuły wkrótce.',['','']]};
 function objRender(){const o=STEPS[S&&S.step];if(!o){if(S&&S.step==='intro')$('obj').classList.add('hide');return;}$('obj').classList.remove('hide');
-  $('objT').textContent=typeof o[0]==='function'?o[0]():o[0];const h=o[1][usingTouch?1:0];$('objH').textContent=h;$('objH').style.display=h?'':'none';}
+  $('objT').textContent=typeof o[0]==='function'?o[0]():o[0];let h=o[1][usingTouch?1:0];if(typeof h==='function')h=h();$('objH').textContent=h;$('objH').style.display=h?'':'none';}
 const LOCK1='Najpierw sprawdź, co się dzieje na twoim piętrze.';
 function setStep(st){S.step=st;S.t=0;S.lock=['move','tv','watch','torch','light','scream','weapon','landing','fight','zdzich'].includes(st)?LOCK1:st==='attack'?'Nie uciekniesz. Są na schodach.':null;
   objRender();if(['weapon','gather','secure','ret','attack','free'].includes(st))saveCk();}
@@ -1137,6 +1140,8 @@ function inters(){const L=[];if(!S||!P)return L;const st=S.step;
   for(const D of DOORS)if(D.s.st!=='broken')L.push({x:D.cx,z:D.cz,r:1.15,door:1,label:D.s.st==='closed'?'otwórz drzwi':'zamknij drzwi',fn:()=>toggleDoor(D)});
   for(const W of WINS)if(W.s.st!=='broken')L.push({x:W.cx,z:W.cz,r:1.05,door:1,label:W.s.st==='closed'?'otwórz okno':'zamknij okno',fn:()=>toggleWin(W)});
   if(LV===2&&st==='tv')L.push({x:-8.6,z:1.4,r:1.5,label:'włącz telewizor',fn:watchTV});
+  if(LV===2&&(st==='weapon'||st==='landing')&&!BOG.peeped){const D=doorAt(-1.5,.95);if(D&&D.s.st==='closed')L.push({x:-1.85,z:.95,r:1.0,label:'wyjrzyj przez wizjer',fn:bogPeep});}
+  if(LV===3&&S.flags.f7&&!S.flags.photo)L.push({x:-6.0,z:2.0,r:1.2,label:'obejrzyj zdjęcie na stole',fn:photoBH});
   for(const k in NPCC){const d=S.npc[k];if(!d.on||d.lv!==LV)continue;const fn=talkFn(k);if(fn)L.push({x:d.x,z:d.z,r:1.7,label:`porozmawiaj: ${NPCD[k].n}`,fn:()=>{faceNpc(k);fn();}});}
   if(st==='secure'&&S.dec.door==='zabij'&&LV===0)L.push({x:0,z:3.3,r:1.4,label:'zabij drzwi deskami',snd:'hammer',doing:'Przybijasz deski',hold:6,fn:doneDoor,start:noiseCall});
   if(st==='secure'&&S.dec.door==='schody'&&LV===1)L.push({x:.75,z:-.15,r:1.4,label:'zastaw schody meblami',doing:'Przesuwasz szafę i wersalkę',hold:6,fn:doneStairs,start:noiseCall});
@@ -1161,10 +1166,10 @@ function storyTick(dt){if(!S)return;S.t+=dt;dayTick(dt);chTick(dt);const p=P.roo
   else if(st==='weapon'||st==='landing'){if((S.bt=(S.bt||0)-dt)<=0){S.bt=rnd(1.2,2.6);if(LV===2)thud(.9);}
     if(st==='weapon'&&P.eq.reka&&IT[P.eq.reka.id].k)setStep('landing');
     if(LV===2&&p.x>-1.4&&Math.abs(p.x)<1.5)spawnBogdan();}
-  else if(st==='fight'){const b=Z.find(z=>z.tag==='bogdan');if(b&&b.dead&&(S.t2=(S.t2||0)+dt)>1.8){{const D=doorAt(1.5,.95);if(D&&D.s.st==='closed'){D.s.st='open';applyDoor(D,false);sfx('door_open',D.cx,D.cz);}}moveNpc('zdzich',{lv:2,x:1.05,z:.95,ry:-Math.PI/2,on:true});setStep('zdzich');log('Drzwi szóstki uchylają się na łańcuchu. Potem otwierają się całe.');setTimeout(()=>{faceNpc('zdzich');TALK.zdzich1();},700);}}
+  else if(st==='fight'){const b=Z.find(z=>z.tag==='bogdan');if(b&&b.dead&&!BOG.afterDone&&state==='play'&&(S.t2=(S.t2||0)+dt)>1.4&&!SC){bogAfterStart();}if(b&&b.dead&&BOG.afterDone&&!S.zd){S.zd=1;{const D=doorAt(1.5,.95);if(D&&D.s.st==='closed'){D.s.st='open';applyDoor(D,false);sfx('door_open',D.cx,D.cz);}}moveNpc('zdzich',{lv:2,x:1.05,z:.95,ry:-Math.PI/2,on:true});setStep('zdzich');log('Drzwi szóstki uchylają się na łańcuchu. Potem otwierają się całe.');setTimeout(()=>{faceNpc('zdzich');TALK.zdzich1();},700);}}
   else if(st==='gather'&&S.met.henryk&&S.met.wiesiek&&S.met.marek){setStep('meeting');log('Wszyscy idą do Zdzisława.');}
   else if(st==='attack'&&!Z.some(z=>z.tag==='night'&&!z.dead)&&(S.t3=(S.t3||0)+dt)>2.2)endPrologue();}
-function spawnBogdan(){setStep('fight');const b=mkZombie(1.0,2.7,{look:['short02','male_casualsuit04','shoes02'],hp:3,lie:false,runner:false,tag:'bogdan',ry:Math.PI/2});b.tx=1.1;b.tz=1.0;b.wt=999;b.spd=.6;
+function spawnBogdan(){setStep('fight');BOG.peeped=true;bogLamp(true);BOG.tun=.4;const b=bogSpawn(1.0,2.7,Math.PI/2);b.tx=1.1;b.tz=1.0;
   log(P.eq.reka?'Na klatce stoi Bogdan z trzeciego piętra. Szarpie klamkę drzwi Zdzisława. Coś jest z nim bardzo nie tak.':'Na klatce stoi Bogdan z trzeciego piętra. Nie masz nic w ręku — zostają pięści.');}
 function watchTV(){setStep('watch');tvOn(true);P.root.rotation.y=Math.atan2(-8.6-P.root.position.x,1.0-P.root.position.z);talk([
   {s:'',t:'Lampy kineskopu nagrzewają się powoli. Najpierw szum, potem plansza: KOMUNIKAT SPECJALNY.'},
@@ -1644,7 +1649,7 @@ function dayTick(dt){if(!S||!S.day||S.day>2)return;const st=S.step,p=P.root.posi
     if(S.bang>0){S.bang-=dt;if((S.dt.b=(S.dt.b||0)-dt)<=0){S.dt.b=rnd(.9,1.6);sfx('door_bang',9.05,1.2);if(Math.random()<.4)groanAt(9.2,2.5);if(Math.hypot(p.x-9,p.z-1)<6)shake=Math.max(shake,.06);}}
     else if(S.day===2&&(S.dt.i=(S.dt.i||8)-dt)<=0){S.dt.i=rnd(7,14);sfx('door_bang',9.05,1.2);}}}
 // ---- props drawn by the story (bus stop, crates, boarded window) ----
-function dayProps(){if(LV===0){prop({t:'wiata',x:6.5,z:6.4,r:0});townLV0();}
+function dayProps(){flat7Lock();if(LV===0){prop({t:'wiata',x:6.5,z:6.4,r:0});townLV0();}
   if(LV===5){if(!PXM.grass){const tg=T.trawa.clone();tg.repeat.set(16,10);tg.needsUpdate=true;PXM.grass=new THREE.MeshStandardMaterial({map:tg,roughness:1});const ta=T.asf.clone();ta.repeat.set(8,1);ta.needsUpdate=true;PXM.road=new THREE.MeshStandardMaterial({map:ta,roughness:.9});}
     const gp=mesh(new THREE.PlaneGeometry(80,50),PXM.grass,0,-.03,0,false,true);gp.rotation.x=-Math.PI/2;hospYard();}
   if(LV===5&&S){const nb=3-(S.flags.box||0);for(let i=0;i<nb;i++)prop({t:'skrzynka',x:9.6+(i%2)*.1,z:-4.9,r:i*.3});for(let i=0;i<(S.flags.box||0);i++)prop({t:'skrzynka',x:-2.4+i*.6,z:-5.6,y:.615,r:0});
@@ -1813,13 +1818,13 @@ Object.assign(STEPS,{
  c1_win:[()=>`Zabij deskami okna mieszkania Henryka na parterze (${S.flags.wins||0}/2)`,H2('Mieszkanie po lewej stronie klatki. Hałas niesie się na ulicę.')],
  c1_eve:['Wieczorna narada u Zdzisława',H2('Wszyscy czekają w dużym pokoju na 2. piętrze.')],
  c1_sleep:['Idź spać — łóżko w twoim mieszkaniu',H2('Jutro wyprawa do szpitala.')],
- c1_leave:[()=>S.flags.door_done?'Wyjdź z bloku przez okno na parterze (mieszkanie po prawej) i idź na wschód':S.flags.stairs_done?'Przejdź przez barykadę na 1. piętrze i wyjdź z bloku. Potem na wschód':'Wyjdź z bloku i idź ulicą na wschód (w prawo)',H2('Okno otworzysz klawiszem E, potem idź prosto na nie, żeby przez nie przejść. Trasa PKS: ulicą w prawo, aż do alei.','Okno otworzysz przyciskiem Użyj, potem idź prosto na nie, żeby przez nie przejść. Trasa PKS: ulicą w prawo, aż do alei.')],
+ c1_leave:[()=>S.flags.door_done?'Wyjdź z bloku przez okno na parterze (mieszkanie po prawej) i idź na wschód':S.flags.stairs_done?'Przejdź przez barykadę na 1. piętrze i wyjdź z bloku. Potem na wschód':'Wyjdź z bloku i idź ulicą na wschód (w prawo)',H2(()=>(S.flags.gun?'':'Przed wyjściem zajdź do Henryka na parterze. ')+'Okno otworzysz klawiszem E, potem idź prosto na nie, żeby przez nie przejść. Trasa PKS: ulicą w prawo, aż do alei.',()=>(S.flags.gun?'':'Przed wyjściem zajdź do Henryka na parterze. ')+'Okno otworzysz przyciskiem Użyj, potem idź prosto na nie, żeby przez nie przejść. Trasa PKS: ulicą w prawo, aż do alei.')],
  c1_street:['Dojdź Aleją Wyzwolenia do Szpitala Powiatowego',H2('Szpital jest na końcu alei, na wschodzie. Zombie leżą też na jezdni — omijaj je albo skradaj się (C).','Szpital jest na końcu alei, na wschodzie. Omijaj leżących albo skradaj się.')],
  c1_hosp:['Znajdź insulinę: lodówka z lekami w magazynie szpitala',H2('Magazyn: drzwi po lewej stronie korytarza, za szatnią. Agregat stoi na zapleczu, przy tylnym wyjściu.')],
  c1_back:['Wróć do bloku i zanieś insulinę Markowi (4. piętro)',H2('Wyjście ze szpitala: główne drzwi, potem na zachód, do alei.')],
  c1_done:['Koniec Aktu I',H2('')]});
 // ---- start ----
-function ch1Start(){S.ch=1;S.day=4;S.flags.wins=0;S.c1={};for(const k of['zdzich','henryk','wiesiek','marek'])moveNpc(k,MEET[k]);
+function ch1Start(){S.ch=1;S.day=4;S.flags.wins=0;S.c1={};if(LV===2&&!scene.getObjectByName('radio')){const r=radio3d();r.name='radio';r.position.set(5.82,0,2.18);r.rotation.y=-.15;(BUILD||scene).add(r);}for(const k of['zdzich','henryk','wiesiek','marek'])moveNpc(k,MEET[k]);
   if(LV!==2)goLevel(2,null);P.root.position.set(4.2,0,1.0);P.root.rotation.y=Math.PI/2;setTOD('dawn');CLOCK=6*60+50;
   showCard('Rozdział 1: Blok','<p>Czwartek, 15 października 1987. Świt.</p><p>Nikt nie spał. Prądu nie ma od wczoraj wieczorem, woda w kranach ledwo kapie. Z ulicy dochodzą jęki, czasem trzask szkła.</p><p>Zdzisław wyciągnął z szafy stare radio na baterie.</p><p style="color:#8f897c">Akt I — „Blok”</p>','Dalej',()=>{setStep('c1_radio');saveCk();});}
 // ---- per-level spawns, containers, props ----
@@ -1832,6 +1837,16 @@ function chConts(){if(!S||!S.ch)return;
   if(LV===7){for(const c of CH7.wrecks)CONT.push({t:'wrak',x0:c[0]-.4,x1:c[0]+.4,z0:c[1]-.4,z1:c[1]+.4,items:null});CONT.push({t:'apteka',x0:CH7.apt-1.5,x1:CH7.apt+1.5,z0:-8.6,z1:-7.9,items:null});}
   if(LV===5)CONT.push({t:'lodmed',x0:.1,x1:.9,z0:-5.9,z1:-5.3,items:[mk('insulina'),mk('bandaz'),mk('jodyna')]});}
 const CH7={wrecks:[],apt:38};
+// table radio (Zdzisław's): bakelite-and-wood case, cloth grille, dial, knobs, antenna
+function radio3d(){const g=new THREE.Group(),wd=m3('radW',()=>M({color:0x5a3520,roughness:.55})),cl=m3('radC',()=>M({color:0xb8a582,roughness:1})),gd=m3('radG',()=>M({color:0xc9a85a,roughness:.35,metalness:.7})),
+  bk=m3('radK',()=>M({color:0x1c1815,roughness:.4})),dl=m3('radD',()=>M({color:0xe8dcb0,roughness:.5,emissive:0x3a2a08,emissiveIntensity:.6}));
+  const B=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
+  B(.42,.24,.17,wd,0,.12,0);B(.4,.012,.16,bk,0,.006,0);B(.25,.17,.005,cl,-.065,.135,.086);
+  for(let i=0;i<5;i++)B(.25,.006,.004,gd,-.065,.06+i*.038,.09);
+  B(.115,.05,.006,dl,.13,.19,.086);B(.003,.045,.008,m3('radN',()=>M({color:0xa01810})),.115,.19,.09);
+  for(const x of[.095,.165]){const k=new THREE.Mesh(new THREE.CylinderGeometry(.022,.025,.025,14),bk);k.rotation.x=Math.PI/2;k.position.set(x,.09,.095);g.add(k);}
+  const an=new THREE.Mesh(new THREE.CylinderGeometry(.003,.004,.42,5),gd);an.position.set(-.15,.42,-.05);an.rotation.z=.35;g.add(an);
+  g.position.y=.75;const o=new THREE.Group();o.add(g);return o;}
 function chProps(){if(!S||!S.ch)return;const put=(o,x,z,ry=0)=>{o.position.set(x,0,z);o.rotation.y=ry;(BUILD||scene).add(o);return o;};
   if(LV===0){if(S.flags.wins>=1)for(let i=0;i<4;i++){const m=mesh(new THREE.BoxGeometry(2.0,.16,.05),WMAT.wood,-7.8,.75+i*.42,4.08);m.rotation.z=(i%2?1:-1)*.09;}
     if(S.flags.wins>=2)for(let i=0;i<3;i++){const m=mesh(new THREE.BoxGeometry(1.3,.16,.05),WMAT.wood,-3.05,.95+i*.42,4.08);m.rotation.z=(i%2?1:-1)*.1;}}
@@ -1841,6 +1856,8 @@ function chProps(){if(!S||!S.ch)return;const put=(o,x,z,ry=0)=>{o.position.set(x
     mesh(new THREE.BoxGeometry(1.4,1.9,1.0),m3('boiler',()=>M({color:0x6a6e62,roughness:.7,metalness:.4})),3.6,.95,3.3);solid(2.9,2.8,4.3,3.9);
     if(S.flags.water){for(const x of[1.6,2.0])mesh(new THREE.CylinderGeometry(.16,.13,.34,12),m3('bucket',()=>M({color:0x8a9096,metalness:.6,roughness:.4})),x,.17,3.2);}}
   if(LV===7)buildAvenue();
+  if(LV===2)put(radio3d(),5.82,2.18,-.15).name='radio';
+  if(LV===5&&!S.flags.docOut)for(const D of DOORS)if(Math.abs(D.cx-2.45)<.3&&Math.abs(D.cz-1.2)<.3){D.s.st='closed';D.s.lock=1;D.s.msg='Zamknięte od środka. Ktoś przystawił coś ciężkiego do drzwi.';applyDoor(D,true);D.g.rotation.y=D.base;D.ang=0;}
   if(LV===5){if(FSRC&&FSRC.lodowka){const a=FSRC.lodowka.clone();a.position.set(.5,0,-5.55);a.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.shared=true;}});WG.add(a);}else mesh(new THREE.BoxGeometry(.7,1.6,.6),M({color:0xe8e8e0}),.5,.8,-5.55);solid(.1,-5.9,.9,-5.2);
     const ag=new THREE.Group(),gm2=m3('agg',()=>M({color:0x3f5a3a,roughness:.6,metalness:.4}));const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.0,.9),gm2);b.position.y=.6;ag.add(b);const e=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.5,10),m3('aggEx',()=>M({color:0x222,metalness:.7})));e.position.set(.5,1.25,0);ag.add(e);
     const fr=new THREE.Mesh(new THREE.BoxGeometry(1.8,.1,1.1),m3('aggF',()=>M({color:0x333,metalness:.6})));fr.position.y=.05;ag.add(fr);put(ag,10.6,-4.6,0);solid(9.7,-5.15,11.5,-4.05);
@@ -1898,6 +1915,13 @@ function chTalk(k){if(!S||!S.ch)return undefined;const st=S.step;
   if(k==='marek'&&st==='c1_back'&&has('insulina'))return deliverC1;
   if(k==='marek'&&(st==='c1_leave'||st==='c1_street'||st==='c1_hosp'||st==='c1_back'))return()=>talk([{s:'Marek',t:'Wróć, Romek. Ania pyta o ciebie. Wróć z tym lekiem.'}]);
   if(k==='zdzich'&&st==='c1_radio')return()=>talk([{s:'Zdzisław',t:'Chodź, posłuchaj. Radio złapało Warszawę. Albo coś, co udaje Warszawę.'}]);
+  if(k==='henryk'&&(st==='c1_leave'||st==='c1_street')&&!S.flags.gun)return()=>talk([{s:'Henryk',t:'Panie Romku, chwileczkę. Idzie pan tam sam, z gołymi rękami prawie.'},
+    {s:'',t:'Henryk znika w pokoju. Wraca z czymś długim, owiniętym w koc. Odwija powoli, jakby to było coś wstydliwego.'},
+    {s:'Henryk',t:'Dubeltówka. Z koła łowieckiego, trzydzieści lat na dziki chodziłem. Pozwolenie mam, tylko komu je teraz pokazać.'},
+    {s:'Henryk',t:'Naboi zostało cztery. Cztery, panie Romku. I niech pan pamięta: jak pan strzeli, to cała ulica usłyszy.',c:[
+      {t:'Dziękuję, panie Henryku. Oddam.',f:()=>{S.rep.henryk++;return[{s:'Henryk',t:'Niech pan wróci. Tyle mi wystarczy.'}];}},
+      {t:'Ja… nigdy nie strzelałem do człowieka.',f:()=>[{s:'Henryk',t:'To nie są już ludzie. Tak sobie mówię. Czasem nawet wierzę.'}]}]},
+    ()=>{S.flags.gun=1;const g=mk('dubeltowka');g.a=0;addInv(g);addInv(mk('naboje',4));return[{s:'',t:'Dostajesz dubeltówkę i cztery naboje.'}];}]);
   if(k==='henryk'&&st==='c1_win')return()=>talk([{s:'Henryk',t:'Dwa okna od ulicy. Deski leżą w przedpokoju. Bij mocno, ja pilnuję drzwi.'}]);
   return undefined;}
 function radioC1(){talk([{s:'',t:'Zdzisław kręci gałką. Szum, gwizd, urywki muzyki. W końcu spokojny, zmęczony głos.'},
@@ -1964,7 +1988,7 @@ function chLevel(){if(S&&S.npc){let ch=0;for(const k in S.npc){const q=S.npc[k];
   if(LV===5&&!S.flags.hs){S.flags.hs=1;log('Szpital Powiatowy. Wiatr szarpie flagą. Pod wejściem leżą porzucone nosze.');saveCk();}}
 // fluorescent hum when the generator runs
 function humBuzz(){if(!AC||LV!==5)return;const t=AC.currentTime,o=AC.createOscillator();o.type='sawtooth';o.frequency.value=100;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=320;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.012,t+.3);g.gain.setValueAtTime(.012,t+2.2);g.gain.linearRampToValueAtTime(.0001,t+2.6);o.connect(f).connect(g).connect(MG);o.start(t);o.stop(t+2.7);}
-window.__ch={ch1Start,get CH7(){return CH7},nz:()=>Z.filter(z=>!z.dead).length,give:id=>addInv(mk(id)),killAll:()=>{for(const z of Z){z.dead=true;z.root.visible=false;}},has:id=>!!has(id),near:()=>{const n=nearInter();return n&&n.label;},get ATM(){return ATM},fin:()=>{if(WORK)WORK.t=WORK.T-.01;},dbg:()=>({state,W:WORK&&{t:WORK.t,T:WORK.T},SRCH:!!SRCH,OPEN:!!OPEN})};
+window.__ch={ch1Start,get CH7(){return CH7},nz:()=>Z.filter(z=>!z.dead).length,give:id=>addInv(mk(id)),killAll:()=>{for(const z of Z){z.dead=true;z.root.visible=false;}},has:id=>!!has(id),near:()=>{const n=nearInter();return n&&n.label;},get ATM(){return ATM},fin:()=>{if(WORK)WORK.t=WORK.T-.01;},ev:s=>eval(s),dbg:()=>({state,W:WORK&&{t:WORK.t,T:WORK.T},SRCH:!!SRCH,OPEN:!!OPEN})};
 
 /* ---------- ATMOSPHERE: vignette, dust, leaves, breath, crows ---------- */
 const ATM={on:false};
@@ -2277,6 +2301,92 @@ function pixSync(){const c=document.getElementById('pixCb');if(c)c.checked=PIX.o
 
 (()=>{const c=document.getElementById('pixCb');if(c){c.checked=PIX.on;c.addEventListener('change',()=>{PIX.on=c.checked;});}})();
 
+/* ---------- first kill: Bogdan (peephole, struggle, hesitation, aftermath) ---------- */
+const BOG={peeped:false,grab:false,hits:0,lastHp:null,after:0,afterDone:false,beat:0,tun:0};let SC=null;
+(()=>{const st=document.createElement('style');st.textContent=
+ '#peep{position:fixed;inset:0;z-index:30;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) 26vmin,rgba(0,0,0,.55) 31vmin,#000 35vmin)}'+
+ '#tun{position:fixed;inset:0;z-index:29;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 30%,rgba(10,0,0,.92) 85%)}'+
+ '#scCap{position:fixed;left:8%;right:8%;bottom:14vh;z-index:31;text-align:center;color:#f0ead8;font:500 clamp(15px,2.3vw,22px)/1.35 Georgia,serif;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .5s;pointer-events:none}'+
+ '#mash{position:fixed;left:50%;bottom:18vh;transform:translateX(-50%);z-index:31;width:min(70vw,420px);text-align:center;color:#f3e6d0;font:600 clamp(15px,2vw,20px) Oswald,Arial,sans-serif;letter-spacing:.06em;text-shadow:0 2px 4px #000;pointer-events:none}'+
+ '#mash b{display:block;height:12px;margin-top:8px;border:1px solid #c9b79a;background:rgba(0,0,0,.5)}#mash b i{display:block;height:100%;width:30%;background:#b8322a}'+
+ '#peep.hide,#mash.hide{display:none}body.scen>*:not(#cv):not(#peep):not(#tun):not(#scCap):not(#mash):not(#fade){visibility:hidden!important}';document.head.appendChild(st);
+ for(const[id,cl,h]of[['peep','hide',''],['tun','',''],['scCap','',''],['mash','hide','<span></span><b><i></i></b>']]){const d=document.createElement('div');d.id=id;if(cl)d.className=cl;d.innerHTML=h;document.body.appendChild(d);}
+ const mash=e=>{if(state==='scene'&&SC&&SC.k==='grab'){SC.m=Math.min(1,SC.m+.11);if(SC.m>=1)SC.win=1;SC.shk=.12;if(e.cancelable)e.preventDefault();}};
+ addEventListener('keydown',e=>{if(!e.repeat&&['KeyE','Space','Enter','KeyF'].includes(e.code))mash(e);});
+ addEventListener('pointerdown',mash,{passive:false});})();
+function scCap(t){const c=$('scCap');if(!t){c.style.opacity=0;return;}c.textContent=t;c.style.opacity=1;}
+function bogZ(){return Z.find(z=>z.tag==='bogdan');}
+function bogSpawn(x,z,ry){let b=bogZ();if(b)return b;b=mkZombie(x,z,{look:['short04','beard_short','male_casualsuit06','shoes03'],hp:3,lie:false,runner:false,tag:'bogdan',ry});b.tx=x;b.tz=z;b.wt=999;b.spd=.6;b.st='wander';return b;}
+function scStart(k,T,o){SC=Object.assign({k,t:0,T,cap:-1},o||{});state='scene';document.body.classList.add('scen');$('prompt')&&$('prompt').classList.add('hide');}
+function scEnd(){const k=SC&&SC.k;SC=null;document.body.classList.remove('scen');scCap('');$('peep').classList.add('hide');$('mash').classList.add('hide');R.domElement.style.filter='';if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix();}state='play';return k;}
+// 1) the peephole
+function bogLamp(on){if(on&&!BOG.L){BOG.L=new THREE.PointLight(0xffd9a0,7,6,1.6);BOG.L.position.set(.4,2.3,1.6);scene.add(BOG.L);}if(!on&&BOG.L){scene.remove(BOG.L);BOG.L=null;}}
+function bogPeep(){BOG.peeped=true;bogLamp(true);const b=bogSpawn(.95,1.25,Math.PI/2);play(b,'zscratch',.2);P.root.position.set(-1.85,0,.95);P.root.rotation.y=Math.PI/2;if(P.light){P.light=false;}
+  $('peep').classList.remove('hide');R.domElement.style.filter='sepia(.35) contrast(1.15) saturate(.7) blur(.4px)';cam.fov=78;cam.updateProjectionMatrix();
+  scStart('peep',10.5,{caps:[[.4,'Przez wizjer klatka wygląda jak dno butelki.'],[2.8,'To Bogdan z trzeciego piętra. W kapciach. Szarpie klamkę u Zdzisława.'],[5.6,'Przestaje. Odwraca się. Powoli.'],[7.6,'Jakby wiedział, że ktoś patrzy.'],[9.6,'']],bang:0});}
+function wallsSolid(){for(const w of WALLS){w.userData.op=1;for(const m of w.userData.mats){m.opacity=1;m.depthWrite=true;}}}
+function bogPeepTick(dt){const b=bogZ(),s=SC;if(!b)return;wallsSolid();const bp=b.root.position;
+  if(s.t<5.2){if((s.bang-=dt)<=0){s.bang=rnd(1,1.6);thud(.55);if(Math.random()<.5)groan(b);}}
+  if(s.t>5.2&&s.t<7){const k=Math.min(1,(s.t-5.2)/1.6);b.root.rotation.y=Math.PI/2+(Math.PI)*k*k*(3-2*k);if(!s.idle){s.idle=1;play(b,'zidle',.4);}}
+  if(s.t>7.4&&s.t<9.4){if(!s.walk){s.walk=1;play(b,'zwalk',.3,false,.8);groan(b);}bp.x=Math.max(-.75,bp.x-dt*.55);bp.z+=(0.95-bp.z)*Math.min(1,dt*2);}
+  if(s.t>9.4&&!s.hit){s.hit=1;play(b,'zattack',.1,true,1.2);}
+  if(s.t>9.85&&!s.h2){s.h2=1;thud(1.2);shake=Math.max(shake,.25);hurtFx();}
+  const sway=Math.sin(s.t*1.3)*.012;cam.position.set(-1.38,1.6+sway,.95+sway);cam.lookAt(bp.x,1.45,bp.z);}
+function bogPeepEnd(){talk([{s:'',t:'Drzwi drżą w zawiasach. Ktoś po drugiej stronie oddycha. Charczy.'},
+  {s:'Romek',t:'(szeptem) Panie Bogdanie…?',c:[
+    {t:'Panie Bogdanie, to ja, Romek z piątki. Co się stało?',f:()=>[{s:'',t:'Odpowiada tylko charkot. I paznokcie, które drapią drewno na wysokości twojej twarzy.'},{s:'Zdzisław',t:'(zza drzwi naprzeciwko) Romek?! Nie otwieraj! Słyszysz?! On… on gryzie!'}]},
+    {t:'(Nic nie mów. Wstrzymaj oddech.)',f:()=>[{s:'',t:'Cisza. Przez chwilę myślisz, że odszedł. Potem łomot, aż sypie się tynk z futryny.'}]},
+    {t:'(Zaprzyj się ramieniem o drzwi.)',f:()=>[{s:'',t:'Drzwi uderzają cię w bark. Raz. Drugi. Tani zamek z osiedlowego sklepu żelaznego nie był robiony na takie rzeczy.'}]}]}],
+  ()=>{const D=doorAt(-1.5,.95);if(D){D.s.st='open';applyDoor(D,false);}sfx('door_open',-1.5,.95);thud(1.3);shake=Math.max(shake,.3);
+    const b=bogZ();if(b){b.st='chase';b.wt=0;b.lost=0;b.atkT=0;b.root.position.set(-.55,0,.95);}setStep('fight');BOG.tun=.5;
+    log('Zamek puszcza. Drzwi uderzają o ścianę. Bogdan stoi w progu.');if(!P.eq.reka)setTimeout(()=>log('Nie masz nic w ręku. Zostają pięści.'),1500);});}
+// 2) the struggle
+function bogGrab(b){BOG.grab=true;b.atkT=0;b.bit=true;scStart('grab',9,{m:.28,hurt:1.4,re:0,shk:0});$('mash').classList.remove('hide');
+  $('mash').querySelector('span').textContent=usingTouch?'ODEPCHNIJ GO! Stukaj w ekran':'ODEPCHNIJ GO! Wciskaj E albo spację';groan(b);hurtFx();shake=Math.max(shake,.3);}
+function bogGrabTick(dt){const b=bogZ(),s=SC;if(!b){scEnd();return;}const p=P.root.position,bp=b.root.position;let dx=bp.x-p.x,dz=bp.z-p.z,d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;
+  bp.x=p.x+dx*.6;bp.z=p.z+dz*.6;b.root.rotation.y=Math.atan2(-dx,-dz);P.root.rotation.y=Math.atan2(dx,dz);
+  if((s.re-=dt)<=0){s.re=1.05;play(b,'zattack',.12,true,.9);}
+  s.m=Math.max(0,s.m-dt*.2);$('mash').querySelector('i').style.width=(s.m*100).toFixed(0)+'%';
+  if((s.hurt-=dt)<=0){s.hurt=1.6;if(s.m<.45){P.hp=Math.max(30,P.hp-4);hurtFx();hitSnd();}}
+  if((BOG.beat-=dt)<=0){BOG.beat=.5;thud(.9);}
+  s.shk=Math.max(0,s.shk-dt);const j=(Math.random()-.5)*(.02+s.shk*.25);
+  const mx=(p.x+bp.x)/2,mz=(p.z+bp.z)/2;{const mv=new THREE.Vector3(mx,1,mz);for(const w of WALLS){const t=(w.userData.wp||w.position).distanceTo(mv)<2.4?.12:1;w.userData.op+=(t-w.userData.op)*Math.min(1,dt*8+(dt?0:0));for(const m of w.userData.mats){m.opacity=w.userData.op;m.depthWrite=w.userData.op>.9;}}}let qx=-dz,qz=dx;if(qz<0){qx=-qx;qz=-qz;}cam.position.set(mx+qx*2.2+dx*.4+j,2.5+j,mz+qz*2.2+dz*.4);cam.lookAt(mx,1.05,mz);
+  if(s.win||s.t>s.T){if(!s.win){P.hp=Math.max(25,P.hp-8);hurtFx();}scEnd();bp.x=p.x+dx*1.7;bp.z=p.z+dz*1.7;collide(bp,ZR);b.stun=2.2;play(b,'zhit',.06,true,.8);thud(1);shake=Math.max(shake,.25);
+    log(s.win?'Odpychasz go z całych sił. Bogdan zatacza się na poręcz.':'Wyrywasz się w ostatniej chwili. Bogdan zatacza się do tyłu.');
+    setTimeout(()=>log(usingTouch?'Teraz. Dotknij przycisku ataku.':'Teraz. Uderz (spacja albo lewy przycisk myszy).'),1400);}}
+// 3) hesitation (in play): heartbeat, tunnel vision, weak first blows
+function bogFightTick(dt){const b=bogZ();if(!b)return;const p=P.root.position,bp=b.root.position,d=Math.hypot(bp.x-p.x,bp.z-p.z);
+  BOG.tun=Math.min(.75,Math.max(BOG.tun,d<4?.45+.3*(1-d/4):.3));if((BOG.beat-=dt)<=0){BOG.beat=.62;thud(.75);}
+  if(!b.dead&&!BOG.grab&&b.st==='chase'&&d<1.3&&!(b.stun>0))bogGrab(b);
+  if(BOG.lastHp==null)BOG.lastHp=b.hp;
+  if(b.hp<BOG.lastHp-.01){BOG.hits++;const dm=BOG.lastHp-b.hp;
+    if(BOG.hits===1&&!b.dead){b.hp+=dm*.55;log('Cios ledwo go drasnął. Ręce nie chcą słuchać.');}
+    else if(BOG.hits===2)log('To Bogdan. Grałeś z nim w karty w każdą sobotę.');
+    BOG.lastHp=b.hp;}
+  if(b.dead&&!BOG.after){BOG.after=1;const c=CONT.find(c=>c.dyn===b.root);if(c)c.items=[mk('klucze_7'),mk('papierosy',6)];}}
+// 4) aftermath
+function bogAfterStart(){const b=bogZ();const n=P.eq.reka?IT[P.eq.reka.id].n.toLowerCase():null;
+  scStart('after',9.5,{caps:[[.3,'Cisza. Tylko twój oddech i krew szumiąca w uszach.'],[3,'Na podłodze leży Bogdan. Ten sam, który w zeszłym tygodniu pożyczał od ciebie kombinerki.'],
+    [6.2,n?`Ręce trzęsą się tak, że ledwo trzymasz ${n}.`:'Ręce trzęsą się tak, że nie możesz ich zacisnąć w pięść.'],[9.3,'']],c0:cam.position.clone(),bp:b.root.position.clone()});play(P,'idle',.4);}
+function bogAfterTick(dt){const s=SC,k=Math.min(1,s.t/8),e=k*k*(3-2*k),p=P.root.position;
+  const want=new THREE.Vector3(p.x+(s.bp.x-p.x)*.5+.9,1.3,p.z+(s.bp.z-p.z)*.5+1.4);cam.position.copy(s.c0).lerp(want,e);cam.lookAt(s.bp.x,.3+.5*(1-e),s.bp.z);
+  BOG.tun=.75;if((BOG.beat-=dt)<=0){BOG.beat=.5+e*.5;thud(.9-e*.4);}}
+function sceneTick(dt){if(!SC)return;SC.t+=dt;if(SC.caps)for(let i=SC.cap+1;i<SC.caps.length;i++){if(SC.t>=SC.caps[i][0]){SC.cap=i;scCap(SC.caps[i][1]);}else break;}
+  if(SC.k==='peep')bogPeepTick(dt);else if(SC.k==='grab')bogGrabTick(dt);else if(SC.k==='after')bogAfterTick(dt);
+  if(SC&&SC.k!=='grab'&&SC.t>=SC.T){const k=scEnd();if(k==='peep')bogPeepEnd();else if(k==='after'){BOG.afterDone=true;S.trem=150;bogLamp(false);log('Drżące ręce: przez jakiś czas twoje ciosy będą wolniejsze.');}}}
+function bogTick(dt){const tg=$('tun');if(S&&(S.step==='fight'||(SC&&SC.k==='after'))){if(S.step==='fight'&&state==='play')bogFightTick(dt);}else BOG.tun=Math.max(0,BOG.tun-dt*.25);
+  tg.style.opacity=BOG.tun.toFixed(3);
+  if(S&&S.trem>0&&state==='play'){S.trem-=dt;if(S.trem<=0){S.trem=0;log('Ręce w końcu przestają drżeć.');}}}
+// 5) Bogdan's keys and flat 7 (Halina)
+Object.assign(IT,{klucze_7:{n:'Klucze Bogdana',w:.05,k:'nar',d:'Pęk kluczy na drewnianym breloczku. Mieszkanie 7, trzecie piętro. Tam została Halina.'},
+  zdjecie_bh:{n:'Zdjęcie Bogdana i Haliny',w:.02,k:'nar',d:'Para młodych na molo. Na odwrocie: „Lipiec 1964. Na zawsze.”'}});
+function flat7Lock(){if(LV!==3||!S||S.flags.f7)return;const D=DOORS.find(D=>D.ax==='z'&&Math.abs(D.cx+1.5)<.1);if(!D)return;D.s.st='closed';D.s.lock=1;D.s.key='klucze_7';D.s.msg='Zamknięte. Na drzwiach mosiężna siódemka.';applyDoor(D,true);D.ang=0;D.g.rotation.y=D.base;}
+function flat7Open(){S.flags.f7=1;log('Klucz Bogdana pasuje. Zamek zgrzyta i puszcza.');setTimeout(()=>log('W środku pachnie lekarstwami. I czymś jeszcze.'),1800);}
+function photoBH(){S.flags.photo=1;talk([{s:'',t:'Na stole, obok niedopitej herbaty, stoi zdjęcie w ramce. Młody Bogdan w za dużej marynarce. Halina śmieje się do kogoś poza kadrem.'},
+  {s:'',t:'Na odwrocie, niebieskim długopisem: „Lipiec 1964. Na zawsze.”',c:[
+    {t:'(Weź zdjęcie.)',f:()=>{addInv(mk('zdjecie_bh'));return[{s:'',t:'Chowasz zdjęcie do kieszeni. Nie wiesz po co. Może ktoś kiedyś powinien wiedzieć, że byli.'}];}},
+    {t:'(Odłóż je, obrazkiem do stołu.)',f:()=>[{s:'',t:'Odkładasz ramkę. Ręce znowu ci drżą.'}]}]}]);}
+
 /* ---------- input ---------- */
 const K={};let MX=innerWidth/2,MY=innerHeight/2,MD=false,usingTouch=false,JX=0,JY=0,JA=false,dist=12.5;
 addEventListener('keydown',e=>{K[e.code]=true;if(state==='talk'){dlgKey(e);return;}if(state==='card'&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('cardB').click();return;}if(state!=='play')return;if(e.code==='Tab'){e.preventDefault();}if(e.code==='KeyE'&&!e.repeat)tryUse();if((e.code==='KeyI'||e.code==='Tab')&&!e.repeat){invOpen()?hideInv():showInv(null);}if(e.code==='Escape')hideInv();if(e.code==='KeyR'&&P.eq.reka&&P.eq.reka.id==='dubeltowka'&&P.atkT<=0)reload(P.eq.reka);if(e.code==='KeyF')toggleLight();if(e.code==='KeyC')P.sneak=!P.sneak;});
@@ -2299,9 +2409,9 @@ $('bAtk').addEventListener('pointerdown',e=>{e.preventDefault();attack();});
 $('bUse').addEventListener('pointerdown',e=>{e.preventDefault();tryUse();});
 $('bInv').addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play')return;invOpen()?hideInv():showInv(null);});
 function toggleLight(){if(!P||P.dead)return;if(!P.light&&!has('latarka')){log('Nie masz latarki.');return;}if(P.bat<=0){log('Baterie padły.');return;}P.light=!P.light;$('bLight').classList.toggle('on',P.light);}
-const ATKW={noz:'melee',srubokret:'melee',kij:'slash',rura:'slash',deska_gw:'slash',mlotek:'melee',saperka:'slash'};
+const ATKW={klucz_rur:'melee',noz:'melee',srubokret:'melee',kij:'slash',rura:'slash',deska_gw:'slash',mlotek:'melee',saperka:'slash'};
 const ATKC={"melee":[0,0.61],"stab":[0.7,1.12],"slash":[0.45,1.16]};
-function attack(){if(state!=='play'||P.dead||P.atkT>0||P.carry)return;const h=P.eq.reka;if(h&&h.id==='dubeltowka'){fire();return;}const sp=h?IT[h.id].spd:1.15;P.atkS=sp;{const W=h&&IT[h.id].dmg?IT[h.id]:{rng:1.4};const t=meleeTarget(W.rng);P.tgt=t;if(t){const q=t.root.position,p=P.root.position;P.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}}P.atkT=1.05/sp;P.hitDone=false;const cn=(h&&ATKW[h.id])||'melee',C=ATKC[cn]||[0,.61];play(P,cn,.12,true,1);const ac=P.A[cn];if(ac){ac.time=C[0];ac.timeScale=(C[1]-C[0])/(.45/sp);}}
+function attack(){if(state!=='play'||P.dead||P.atkT>0||P.carry)return;const h=P.eq.reka;if(h&&h.id==='dubeltowka'){fire();return;}const sp=(h?IT[h.id].spd:1.15)*(S&&S.trem>0?.78:1);P.atkS=sp;{const W=h&&IT[h.id].dmg?IT[h.id]:{rng:1.4};const t=meleeTarget(W.rng);P.tgt=t;if(t){const q=t.root.position,p=P.root.position;P.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}}P.atkT=1.05/sp;P.hitDone=false;const cn=(h&&ATKW[h.id])||'melee',C=ATKC[cn]||[0,.61];play(P,cn,.12,true,1);const ac=P.A[cn];if(ac){ac.time=C[0];ac.timeScale=(C[1]-C[0])/(.45/sp);}}
 /* ---------- update ---------- */
 const ray=new THREE.Raycaster(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tmp=new THREE.Vector3(),camOff=new THREE.Vector3(1,1.25,1).normalize();
 function aimPoint(){ray.setFromCamera(new THREE.Vector2(MX/innerWidth*2-1,-(MY/innerHeight)*2+1),cam);return ray.ray.intersectPlane(gplane,tmp)?tmp.clone():null;}
@@ -2388,7 +2498,9 @@ loadFurn();
 $('go').onclick=()=>{audioInit();sfxPreload();$('load').classList.add('hide');$('hud').classList.remove('hide');$('bEd').classList.remove('hide');$('hint').classList.remove('hide');
   dayStart(true);};
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='cine'){cineTick(dt);if(CIN.scene){pixRender(CIN.scene,CIN.cam);requestAnimationFrame(loop);return;}}if(state==='edit')edTick(dt);else if(P&&state==='play')update(dt);else if(P){openingsTick(dt);P.mixer.update(dt);for(const z of Z)z.mixer.update(dt);npcTick(dt);lightsTick();if(state==='talk'){holdLight(dt);if(!(HELD&&HELD.userData.gun))gripR();}if(HELD&&HELD.userData.gun)gunTick(dt);const p=P.root.position;cam.position.set(p.x,1+p.y*.6,p.z).addScaledVector(camOff,dist);cam.lookAt(p.x,1+p.y*.6,p.z);}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='cine'){cineTick(dt);if(CIN.scene){pixRender(CIN.scene,CIN.cam);requestAnimationFrame(loop);return;}}if(state==='edit')edTick(dt);else if(P&&state==='play')update(dt);else if(P){openingsTick(dt);P.mixer.update(dt);for(const z of Z)z.mixer.update(dt);npcTick(dt);lightsTick();if(state==='scene')sceneTick(dt);if(state==='talk'){holdLight(dt);if(!(HELD&&HELD.userData.gun))gripR();}if(HELD&&HELD.userData.gun)gunTick(dt);const p=P.root.position;cam.position.set(p.x,1+p.y*.6,p.z).addScaledVector(camOff,dist);cam.lookAt(p.x,1+p.y*.6,p.z);}
+  if(P&&S)bogTick(dt);
+  if(state==='scene'&&SC){if(SC.k==='peep')bogPeepTick(0);else if(SC.k==='grab')bogGrabTick(0);else if(SC.k==='after')bogAfterTick(0);}
   if(window.__camAt){const c=__camAt;cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5]);}
   if(window.__camOv&&P){const h=(window.__camR?P.hr:P.ha).getWorldPosition(new THREE.Vector3());cam.position.set(h.x+__camOv[0],h.y+__camOv[1],h.z+__camOv[2]);cam.lookAt(h);}
   pixRender(scene,cam);requestAnimationFrame(loop);}
