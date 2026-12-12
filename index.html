@@ -115,7 +115,7 @@ body.editing #obj,body.editing #hud,body.editing #hint,body.editing #tc,body.edi
  <div class="ct">Przy sobie</div><div class="grid" id="ig"></div>
  <div class="ct">Na sobie</div><div id="eq"></div>
  <div id="det"></div></div>
-<div id="load" class="screen"><div><h1>Wierzbów 3D</h1><p>Próbka nowego silnika: prawdziwe światło, cienie i ciemność.</p><div class="prog"><i id="pg"></i></div><p id="pt" style="font-size:13px">Wczytywanie modeli…</p><p style="font-size:11px;color:#6f6a60">Część dźwięków: freesound.org (santiago0107, kooust, nomracer, niamhd00145229, hyperix6, cosmodust, jaeger2801, iftakh)</p><button id="go" class="hide">Wejdź</button><label style="display:block;margin-top:14px;font-size:14px;color:#cfc8b8;cursor:pointer"><input type="checkbox" id="pixCb" style="width:18px;height:18px;vertical-align:middle;margin-right:8px">Tryb pikselowy (test, klawisz F8)</label></div></div>
+<div id="load" class="screen"><div><h1>Wierzbów 3D</h1><p>Próbka nowego silnika: prawdziwe światło, cienie i ciemność.</p><div class="prog"><i id="pg"></i></div><p id="pt" style="font-size:13px">Wczytywanie modeli…</p><p style="font-size:11px;color:#6f6a60">Część dźwięków: freesound.org (santiago0107, kooust, nomracer, niamhd00145229, hyperix6, cosmodust, jaeger2801, iftakh)</p><button id="go" class="hide">Wejdź</button><label style="display:block;margin-top:14px;font-size:14px;color:#cfc8b8;cursor:pointer"><input type="checkbox" id="pixCb" style="width:18px;height:18px;vertical-align:middle;margin-right:8px">Grafika pikselowa (klawisz F8)</label></div></div>
 <div id="dead" class="screen hide"><div><h1>Nie żyjesz</h1><p id="dc">Ciemność była szybsza.</p><button id="again">Jeszcze raz</button></div></div>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
@@ -2253,7 +2253,7 @@ function stepTick(){if(!P||P.dead)return;const p=P.root.position,l=ATM.lp;ATM.lp
   const[s,k]=stepSurf(p),v=(P.run?.75:P.sneak?.18:.45)*k*(P.carry?1.2:1);sfx('step_'+s,null,null,v,true);}
 
 /* ---------- PIXEL-ART TEST MODE (?pix or ?pix=160, F8 toggles): low-res render, limited palette with dithering, dark outlines ---------- */
-const PIX={on:/[?&]pix/.test(location.search),h:+((location.search.match(/pix=(\d+)/)||[])[1])||200,rt:null,q:null,qc:null};
+const PIX={on:!/[?&]nopix/.test(location.search),h:+((location.search.match(/pix=(\d+)/)||[])[1])||200,rt:null,q:null,qc:null};
 function pixInit(){const rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});rt.depthTexture=new THREE.DepthTexture(4,4);PIX.rt=rt;
   PIX.mat=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:new THREE.Vector2(4,4)},cn:{value:.1},cf:{value:200}},depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
