@@ -1969,7 +1969,7 @@ function chTick(dt){if(!S||!S.ch)return;const st=S.step,p=P.root.position;
   if(LV===5&&S.flags.agg&&(S.dt.hum=(S.dt.hum||0)-dt)<=0){S.dt.hum=2.5;humBuzz();}
   if(LV===1&&S.c1&&S.c1.wd==='lock'&&(S.dt.wb=(S.dt.wb||0)-dt)<=0){S.dt.wb=rnd(2.5,5);thud(.35);}
   const wz=Z.find(z=>z.tag==='wiesiek');if(wz&&wz.dead&&!S.flags.wk){S.flags.wk=1;log('Wiesiek leży na lastryku. Ma na sobie tę samą kurtkę co wczoraj.');}}
-function chLevel(){if(!S||!S.ch)return;
+function chLevel(){if(S&&S.npc){let ch=0;for(const k in S.npc){const q=S.npc[k];if(q&&q.lv!==2&&q.lv!==undefined&&Math.abs(q.z-.97)<.1&&Math.abs(Math.abs(q.x)-.83)<.06){q.x=Math.sign(q.x)*1.05;q.z=2.75;ch=1;}}if(ch)npcSync();}if(!S||!S.ch)return;
   if(LV===6){if(!S.tod0){S.tod0=S.tod||'day';}setTOD('night');}else if(S.tod0){const t=S.tod0;S.tod0=null;setTOD(t);}
   if(LV===1&&S.c1&&S.c1.wz&&!S.flags.wzs){S.flags.wzs=1;mkZombie(-.6,2.4,{lie:false,runner:false,tag:'wiesiek',look:NPCD.wiesiek.look,ry:Math.PI});log('Na półpiętrze stoi Wiesiek. To już nie jest Wiesiek.');}
   if(LV===7&&!S.flags.av){S.flags.av=1;log('Aleja Wyzwolenia. Tędy jeździł PKS. Mgła połyka wszystko dalej niż na trzydzieści metrów.');saveCk();}
