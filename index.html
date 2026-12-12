@@ -2253,7 +2253,7 @@ function stepTick(){if(!P||P.dead)return;const p=P.root.position,l=ATM.lp;ATM.lp
   const[s,k]=stepSurf(p),v=(P.run?.75:P.sneak?.18:.45)*k*(P.carry?1.2:1);sfx('step_'+s,null,null,v,true);}
 
 /* ---------- PIXEL-ART TEST MODE (?pix or ?pix=160, F8 toggles): low-res render, limited palette with dithering, dark outlines ---------- */
-const PIX={on:!/[?&]nopix/.test(location.search),h:+((location.search.match(/pix=(\d+)/)||[])[1])||200,rt:null,q:null,qc:null};
+const PIX={on:false,h:+((location.search.match(/pix=(\d+)/)||[])[1])||200,rt:null,q:null,qc:null};
 function pixInit(){const rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});rt.depthTexture=new THREE.DepthTexture(4,4);PIX.rt=rt;
   PIX.mat=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:new THREE.Vector2(4,4)},cn:{value:.1},cf:{value:200}},depthTest:false,depthWrite:false,
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
