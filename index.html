@@ -1045,7 +1045,7 @@ const NPCD={zdzich:{n:'Zdzisław',look:['short04','beard_short','male_casualsuit
   wiesiek:{n:'Wiesiek',look:['short04','male_casualsuit04','shoes03'],vi:2},marek:{n:'Marek',look:['short02','male_casualsuit06','shoes02'],vi:2}};
 const MEET={zdzich:{lv:2,x:7.2,z:1.7,ry:-Math.PI/2,on:true},henryk:{lv:2,x:7.6,z:.2,ry:-2.3,on:true},wiesiek:{lv:2,x:5.4,z:3.3,ry:-2.6,on:true},marek:{lv:2,x:7.9,z:2.9,ry:-2.2,on:true}};
 function newStory(){return{step:'intro',t:0,mv:0,power:true,tv:false,flags:{},met:{},dec:{},rep:{zdzich:0,henryk:0,wiesiek:0,marek:0},
-  npc:{zdzich:{lv:2,x:1.0,z:.95,ry:-Math.PI/2,on:false},henryk:{lv:0,x:-.8,z:1.0,ry:Math.PI/2,on:true},wiesiek:{lv:1,x:-.85,z:.95,ry:Math.PI/2,on:true},marek:{lv:4,x:.85,z:.95,ry:-Math.PI/2,on:true}}};}
+  npc:{zdzich:{lv:2,x:1.0,z:.95,ry:-Math.PI/2,on:false},henryk:{lv:0,x:-1.05,z:2.75,ry:Math.PI/2,on:true},wiesiek:{lv:1,x:-1.05,z:2.75,ry:Math.PI/2,on:true},marek:{lv:4,x:1.05,z:2.75,ry:-Math.PI/2,on:true}}};}
 const clone=o=>JSON.parse(JSON.stringify(o));
 /* ---- floors ---- */
 function stashLevel(){LST[LV]={Z,CONT};for(const z of Z)scene.remove(z.root);for(const c of CONT)if(c.mesh)scene.remove(c.mesh);for(const d of FLOORB)if(d.parent)d.parent.remove(d);FLOORB.length=0;}
@@ -1643,7 +1643,7 @@ function dayTick(dt){if(!S||!S.day||S.day>2)return;const st=S.step,p=P.root.posi
     if(S.bang>0){S.bang-=dt;if((S.dt.b=(S.dt.b||0)-dt)<=0){S.dt.b=rnd(.9,1.6);sfx('door_bang',9.05,1.2);if(Math.random()<.4)groanAt(9.2,2.5);if(Math.hypot(p.x-9,p.z-1)<6)shake=Math.max(shake,.06);}}
     else if(S.day===2&&(S.dt.i=(S.dt.i||8)-dt)<=0){S.dt.i=rnd(7,14);sfx('door_bang',9.05,1.2);}}}
 // ---- props drawn by the story (bus stop, crates, boarded window) ----
-function dayProps(){if(LV===0){prop({t:'wiata',x:6.5,z:6.4,r:0});prop({t:'kiosk',x:1.6,z:6.9,r:0});}
+function dayProps(){if(LV===0){prop({t:'wiata',x:6.5,z:6.4,r:0});}
   if(LV===5){if(!PXM.grass){const tg=T.trawa.clone();tg.repeat.set(16,10);tg.needsUpdate=true;PXM.grass=new THREE.MeshStandardMaterial({map:tg,roughness:1});const ta=T.asf.clone();ta.repeat.set(8,1);ta.needsUpdate=true;PXM.road=new THREE.MeshStandardMaterial({map:ta,roughness:.9});}
     const gp=mesh(new THREE.PlaneGeometry(80,50),PXM.grass,0,-.03,0,false,true);gp.rotation.x=-Math.PI/2;hospYard();}
   if(LV===5&&S){const nb=3-(S.flags.box||0);for(let i=0;i<nb;i++)prop({t:'skrzynka',x:9.6+(i%2)*.1,z:-4.9,r:i*.3});for(let i=0;i<(S.flags.box||0);i++)prop({t:'skrzynka',x:-2.3+i*.55,z:-5.15,r:0});
@@ -1920,7 +1920,7 @@ function radioC1(){talk([{s:'',t:'Zdzisław kręci gałką. Szum, gwizd, urywki 
   {s:'Zdzisław',t:'Słyszałeś. Siedzimy w domu. Ale bez wody długo nie posiedzimy. Główny zawór jest w piwnicy, klucz ma Henryk.'},
   {s:'Zdzisław',t:'A potem okna na parterze. U Henryka. Jak któreś pęknie w nocy, będziemy mieli gości.',c:[
     {t:'Zajmę się tym.',f:()=>{S.rep.zdzich++;return[];}},{t:'Czemu zawsze ja?',f:()=>[{s:'Zdzisław',t:'Bo ty masz ręce do roboty, a ja mam Halinkę. Leży i nie wstaje.'}]}]}],
-  ()=>{moveNpc('henryk',{lv:0,x:-.8,z:1.0,ry:Math.PI/2,on:true});moveNpc('marek',{lv:4,x:.85,z:.95,ry:-Math.PI/2,on:true});moveNpc('wiesiek',{lv:1,x:-.85,z:.95,ry:Math.PI/2,on:true});setTOD('day');CLOCK=8*60+10;setStep('c1_key');});}
+  ()=>{moveNpc('henryk',{lv:0,x:-1.05,z:2.75,ry:Math.PI/2,on:true});moveNpc('marek',{lv:4,x:1.05,z:2.75,ry:-Math.PI/2,on:true});moveNpc('wiesiek',{lv:1,x:-1.05,z:2.75,ry:Math.PI/2,on:true});setTOD('day');CLOCK=8*60+10;setStep('c1_key');});}
 function eveC1(){talk([{s:'Zdzisław',t:'Woda jest, okna zabite. Dobra robota, Romek. Ale Marek ma coś do powiedzenia.'},
   {s:'Marek',t:'Ania… moja córka. Ma cukrzycę. Insuliny starczy do pojutrza. Potem…'},{s:'',t:'Nie kończy. Nie musi.'},
   {s:'Marek',t:'Apteka na Alei jest rozbita, widziałem z okna. Szpital to jedyne miejsce.',c:[
@@ -1933,7 +1933,7 @@ function eveC1(){talk([{s:'Zdzisław',t:'Woda jest, okna zabite. Dobra robota, R
         {t:'(Cicho) Nikomu nie powiem. Ale jeśli poczujesz, że coś jest nie tak — zamknij się sam.',f:()=>{S.c1.wd='secret';S.rep.wiesiek+=2;return[{s:'Wiesiek',t:'Dziękuję. Dziękuję, Romek.'}];}}]}]},
     {t:'(Nic nie mów)',f:()=>{S.c1.wd='none';return[];}}]},
   {s:'Zdzisław',t:'Dobra. Wszyscy spać. Romek, jutro wychodzisz o świcie.'}],
-  ()=>{moveNpc('wiesiek',{lv:1,x:-.85,z:.95,ry:Math.PI/2,on:S.c1.wd!=='lock'});moveNpc('marek',{lv:4,x:.85,z:.95,ry:-Math.PI/2,on:true});moveNpc('henryk',{lv:0,x:-.8,z:1.0,ry:Math.PI/2,on:true});setStep('c1_sleep');setTOD('night');CLOCK=21*60+30;});}
+  ()=>{moveNpc('wiesiek',{lv:1,x:-1.05,z:2.75,ry:Math.PI/2,on:S.c1.wd!=='lock'});moveNpc('marek',{lv:4,x:1.05,z:2.75,ry:-Math.PI/2,on:true});moveNpc('henryk',{lv:0,x:-1.05,z:2.75,ry:Math.PI/2,on:true});setStep('c1_sleep');setTOD('night');CLOCK=21*60+30;});}
 function nightC1(){const wd=S.c1.wd,txt=wd==='lock'?'<p>Do drugiej w nocy Wiesiek prosił, żeby mu otworzyć. Potem przestał prosić.</p><p>Nad ranem zaczął drapać w drzwi. Równo, cierpliwie. Do teraz drapie.</p>'
   :'<p>Krzyk o czwartej nad ranem. Wiesiek był na warcie na pierwszym piętrze.</p><p>Marek zdążył uciec na górę i zatrzasnąć drzwi. Na klatce, piętro niżej, coś chodzi w kółko i powłóczy nogą.</p>';
   showCard('Noc z 15 na 16 października',txt,'Dalej',()=>{moveNpc('wiesiek',{lv:1,x:-.85,z:.95,on:false});S.c1.wz=wd!=='lock';S.day=5;setTOD('mgla');CLOCK=6*60+15;P.food=Math.max(25,P.food-20);P.water=Math.max(25,P.water-25);
