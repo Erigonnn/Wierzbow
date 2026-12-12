@@ -115,7 +115,7 @@ body.editing #obj,body.editing #hud,body.editing #hint,body.editing #tc,body.edi
  <div class="ct">Przy sobie</div><div class="grid" id="ig"></div>
  <div class="ct">Na sobie</div><div id="eq"></div>
  <div id="det"></div></div>
-<div id="load" class="screen"><div><h1>Wierzbów 3D</h1><p>Próbka nowego silnika: prawdziwe światło, cienie i ciemność.</p><div class="prog"><i id="pg"></i></div><p id="pt" style="font-size:13px">Wczytywanie modeli…</p><p style="font-size:11px;color:#6f6a60">Część dźwięków: freesound.org (santiago0107, kooust, nomracer, niamhd00145229, hyperix6, cosmodust, jaeger2801, iftakh)</p><button id="go" class="hide">Wejdź</button><label style="display:block;margin-top:14px;font-size:14px;color:#cfc8b8;cursor:pointer"><input type="checkbox" id="pixCb" style="width:18px;height:18px;vertical-align:middle;margin-right:8px">Grafika pikselowa (klawisz F8)</label></div></div>
+<div id="load" class="screen"><div><h1>Wierzbów 3D</h1><p>Próbka nowego silnika: prawdziwe światło, cienie i ciemność.</p><div class="prog"><i id="pg"></i></div><p id="pt" style="font-size:13px">Wczytywanie modeli…</p><p style="font-size:11px;color:#6f6a60">Część dźwięków: freesound.org (santiago0107, kooust, nomracer, niamhd00145229, hyperix6, cosmodust, jaeger2801, iftakh)</p><button id="go" class="hide">Wejdź</button></div></div>
 <div id="dead" class="screen hide"><div><h1>Nie żyjesz</h1><p id="dc">Ciemność była szybsza.</p><button id="again">Jeszcze raz</button></div></div>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
@@ -2274,7 +2274,7 @@ function pixRender(sc,cm){if(!PIX.on){R.render(sc,cm);return;}if(!PIX.rt)pixInit
   PIX.mat.uniforms.cn.value=cm.near;PIX.mat.uniforms.cf.value=cm.far;
   const pr=R.getPixelRatio();R.setRenderTarget(PIX.rt);R.render(sc,cm);R.setRenderTarget(null);R.render(PIX.qs,PIX.qc);}
 function pixSync(){const c=document.getElementById('pixCb');if(c)c.checked=PIX.on;}
-addEventListener('keydown',e=>{if(e.code==='F8'){e.preventDefault();PIX.on=!PIX.on;pixSync();}});
+
 (()=>{const c=document.getElementById('pixCb');if(c){c.checked=PIX.on;c.addEventListener('change',()=>{PIX.on=c.checked;});}})();
 
 /* ---------- input ---------- */
