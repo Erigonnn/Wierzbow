@@ -115,7 +115,7 @@ body.editing #obj,body.editing #hud,body.editing #hint,body.editing #tc,body.edi
  <div class="ct">Przy sobie</div><div class="grid" id="ig"></div>
  <div class="ct">Na sobie</div><div id="eq"></div>
  <div id="det"></div></div>
-<div id="load" class="screen"><div><h1>Wierzbów 3D</h1><p>Próbka nowego silnika: prawdziwe światło, cienie i ciemność.</p><div class="prog"><i id="pg"></i></div><p id="pt" style="font-size:13px">Wczytywanie modeli…</p><p style="font-size:11px;color:#6f6a60">Część dźwięków: freesound.org (santiago0107, kooust, nomracer, niamhd00145229, hyperix6, cosmodust, jaeger2801, iftakh)</p><button id="go" class="hide">Wejdź</button></div></div>
+<div id="load" class="screen"><div><h1>Wierzbów 3D</h1><p>Próbka nowego silnika: prawdziwe światło, cienie i ciemność.</p><div class="prog"><i id="pg"></i></div><p id="pt" style="font-size:13px">Wczytywanie modeli…</p><p style="font-size:11px;color:#6f6a60">Część dźwięków: freesound.org (santiago0107, kooust, nomracer, niamhd00145229, hyperix6, cosmodust, jaeger2801, iftakh)</p><button id="go" class="hide">Wejdź</button><label style="display:block;margin-top:14px;font-size:14px;color:#cfc8b8;cursor:pointer"><input type="checkbox" id="pixCb" style="width:18px;height:18px;vertical-align:middle;margin-right:8px">Tryb pikselowy (test, klawisz F8)</label></div></div>
 <div id="dead" class="screen hide"><div><h1>Nie żyjesz</h1><p id="dc">Ciemność była szybsza.</p><button id="again">Jeszcze raz</button></div></div>
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
@@ -2252,6 +2252,31 @@ function stepTick(){if(!P||P.dead)return;const p=P.root.position,l=ATM.lp;ATM.lp
   ATM.sd=(ATM.sd||0)+d;const stride=P.run?1.05:P.sneak?.55:.74;if(ATM.sd<stride)return;ATM.sd=0;
   const[s,k]=stepSurf(p),v=(P.run?.75:P.sneak?.18:.45)*k*(P.carry?1.2:1);sfx('step_'+s,null,null,v,true);}
 
+/* ---------- PIXEL-ART TEST MODE (?pix or ?pix=160, F8 toggles): low-res render, limited palette with dithering, dark outlines ---------- */
+const PIX={on:/[?&]pix/.test(location.search),h:+((location.search.match(/pix=(\d+)/)||[])[1])||200,rt:null,q:null,qc:null};
+function pixInit(){const rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});rt.depthTexture=new THREE.DepthTexture(4,4);PIX.rt=rt;
+  PIX.mat=new THREE.ShaderMaterial({uniforms:{tC:{value:rt.texture},tD:{value:rt.depthTexture},res:{value:new THREE.Vector2(4,4)},cn:{value:.1},cf:{value:200}},depthTest:false,depthWrite:false,
+    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform sampler2D tC,tD;uniform vec2 res;uniform float cn,cf;varying vec2 vU;
+float ld(vec2 u){float z=texture2D(tD,u).x*2.-1.;return 2.*cn*cf/(cf+cn-z*(cf-cn));}
+float bay(vec2 p){int x=int(mod(p.x,4.)),y=int(mod(p.y,4.));int i=x+y*4;float b=0.;
+ if(i==0)b=0.;else if(i==1)b=8.;else if(i==2)b=2.;else if(i==3)b=10.;else if(i==4)b=12.;else if(i==5)b=4.;else if(i==6)b=14.;else if(i==7)b=6.;
+ else if(i==8)b=3.;else if(i==9)b=11.;else if(i==10)b=1.;else if(i==11)b=9.;else if(i==12)b=15.;else if(i==13)b=7.;else if(i==14)b=13.;else b=5.;return b/16.-.5;}
+void main(){vec2 px=floor(vU*res)+.5,u=px/res,e=1./res;vec3 c=texture2D(tC,u).rgb;c=pow(max(c,0.),vec3(1./2.2));
+ float d=ld(u),dm=min(min(ld(u+vec2(e.x,0.)),ld(u-vec2(e.x,0.))),min(ld(u+vec2(0.,e.y)),ld(u-vec2(0.,e.y))));
+ float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.15);
+ float lv=8.;c=floor(c*lv+.5+bay(px)*.45)/lv;
+ if(d-dm>max(.25,d*.06))c*=.35;
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
+  PIX.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),PIX.mat);PIX.q.frustumCulled=false;PIX.qs=new THREE.Scene();PIX.qs.add(PIX.q);PIX.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);}
+function pixRender(sc,cm){if(!PIX.on){R.render(sc,cm);return;}if(!PIX.rt)pixInit();const s=new THREE.Vector2();R.getSize(s);const h=PIX.h,w=Math.max(1,Math.round(h*s.x/s.y));
+  if(PIX.rt.width!==w||PIX.rt.height!==h){PIX.rt.setSize(w,h);PIX.mat.uniforms.res.value.set(w,h);}
+  PIX.mat.uniforms.cn.value=cm.near;PIX.mat.uniforms.cf.value=cm.far;
+  const pr=R.getPixelRatio();R.setRenderTarget(PIX.rt);R.render(sc,cm);R.setRenderTarget(null);R.render(PIX.qs,PIX.qc);}
+function pixSync(){const c=document.getElementById('pixCb');if(c)c.checked=PIX.on;}
+addEventListener('keydown',e=>{if(e.code==='F8'){e.preventDefault();PIX.on=!PIX.on;pixSync();}});
+(()=>{const c=document.getElementById('pixCb');if(c){c.checked=PIX.on;c.addEventListener('change',()=>{PIX.on=c.checked;});}})();
+
 /* ---------- input ---------- */
 const K={};let MX=innerWidth/2,MY=innerHeight/2,MD=false,usingTouch=false,JX=0,JY=0,JA=false,dist=12.5;
 addEventListener('keydown',e=>{K[e.code]=true;if(state==='talk'){dlgKey(e);return;}if(state==='card'&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('cardB').click();return;}if(state!=='play')return;if(e.code==='Tab'){e.preventDefault();}if(e.code==='KeyE'&&!e.repeat)tryUse();if((e.code==='KeyI'||e.code==='Tab')&&!e.repeat){invOpen()?hideInv():showInv(null);}if(e.code==='Escape')hideInv();if(e.code==='KeyR'&&P.eq.reka&&P.eq.reka.id==='dubeltowka'&&P.atkT<=0)reload(P.eq.reka);if(e.code==='KeyF')toggleLight();if(e.code==='KeyC')P.sneak=!P.sneak;});
@@ -2363,10 +2388,10 @@ loadFurn();
 $('go').onclick=()=>{audioInit();sfxPreload();$('load').classList.add('hide');$('hud').classList.remove('hide');$('bEd').classList.remove('hide');$('hint').classList.remove('hide');
   dayStart(true);};
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='cine'){cineTick(dt);if(CIN.scene){R.render(CIN.scene,CIN.cam);requestAnimationFrame(loop);return;}}if(state==='edit')edTick(dt);else if(P&&state==='play')update(dt);else if(P){openingsTick(dt);P.mixer.update(dt);for(const z of Z)z.mixer.update(dt);npcTick(dt);lightsTick();if(state==='talk'){holdLight(dt);if(!(HELD&&HELD.userData.gun))gripR();}if(HELD&&HELD.userData.gun)gunTick(dt);const p=P.root.position;cam.position.set(p.x,1+p.y*.6,p.z).addScaledVector(camOff,dist);cam.lookAt(p.x,1+p.y*.6,p.z);}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='cine'){cineTick(dt);if(CIN.scene){pixRender(CIN.scene,CIN.cam);requestAnimationFrame(loop);return;}}if(state==='edit')edTick(dt);else if(P&&state==='play')update(dt);else if(P){openingsTick(dt);P.mixer.update(dt);for(const z of Z)z.mixer.update(dt);npcTick(dt);lightsTick();if(state==='talk'){holdLight(dt);if(!(HELD&&HELD.userData.gun))gripR();}if(HELD&&HELD.userData.gun)gunTick(dt);const p=P.root.position;cam.position.set(p.x,1+p.y*.6,p.z).addScaledVector(camOff,dist);cam.lookAt(p.x,1+p.y*.6,p.z);}
   if(window.__camAt){const c=__camAt;cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5]);}
   if(window.__camOv&&P){const h=(window.__camR?P.hr:P.ha).getWorldPosition(new THREE.Vector3());cam.position.set(h.x+__camOv[0],h.y+__camOv[1],h.z+__camOv[2]);cam.lookAt(h);}
-  R.render(scene,cam);requestAnimationFrame(loop);}
+  pixRender(scene,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 window.__g={get cam(){return cam},get torch(){return torch},flex:()=>{const o={};for(const f in P.fing)o[f]=P.fing[f].map(b=>{const d=b.userData.q0.clone().invert().multiply(b.quaternion);const s=Math.sqrt(1-d.w*d.w)||1;return [ (2*Math.acos(Math.min(1,Math.abs(d.w)))).toFixed(2), (d.x/s*Math.sign(d.w)).toFixed(2),(d.y/s*Math.sign(d.w)).toFixed(2),(d.z/s*Math.sign(d.w)).toFixed(2)].join(' ');});return o;},dbg:()=>{const z=Z[0],zp=z.root.position,c=gi(zp.x,zp.z),cx=c%GN,cz=(c/GN)|0;const nb=[];for(let b=-2;b<=2;b++){const r=[];for(let a=-2;a<=2;a++){const n=(cz+b)*GN+cx+a;r.push((grid[n]?"#":"")+flow[n]);}nb.push(r.join(" "));}return {st:z.st,lost:z.lost,atk:z.atkT,nb,pc:flow[gi(P.root.position.x,P.root.position.z)]};},push:(p,dx,dz)=>push(p,dx,dz,ZR),get P(){return P},get Z(){return Z},spawn,setIdle(t){IDLE_T=t;},dbgPose:null};
 </script>
