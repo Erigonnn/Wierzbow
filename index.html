@@ -2387,6 +2387,24 @@ function photoBH(){S.flags.photo=1;talk([{s:'',t:'Na stole, obok niedopitej herb
     {t:'(Weź zdjęcie.)',f:()=>{addInv(mk('zdjecie_bh'));return[{s:'',t:'Chowasz zdjęcie do kieszeni. Nie wiesz po co. Może ktoś kiedyś powinien wiedzieć, że byli.'}];}},
     {t:'(Odłóż je, obrazkiem do stołu.)',f:()=>[{s:'',t:'Odkładasz ramkę. Ręce znowu ci drżą.'}]}]}]);}
 
+/* ---------- graphics quality: auto-detect + auto-lower when slow ---------- */
+const QUAL={lv:2,auto:true,acc:0,n:0,cool:6,soft:false};
+function qualApply(lv,why){QUAL.lv=lv;const pr=[.6,1,Math.min(devicePixelRatio,1.5)][lv];R.setPixelRatio(pr);resize();
+  const sh=lv>=1;if(R.shadowMap.enabled!==sh){R.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material){for(const m of[].concat(o.material))m.needsUpdate=true;}});}
+  moon.shadow.mapSize.set(lv>=2?2048:1024,lv>=2?2048:1024);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null;}
+  if(typeof ATM!=='undefined'&&ATM)ATM.low=lv===0;
+  const s=$('qualSel');if(s&&!QUAL.auto)s.value=String(lv);if(why)log(why);}
+(()=>{try{const gl=R.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),r=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)):'';
+  QUAL.soft=/swiftshader|llvmpipe|software|basic render|microsoft basic/i.test(r);QUAL.gpu=r;}catch(e){}
+  const sv=localStorage.getItem('wzQual');const q=/[?&]low/.test(location.search)?'0':sv||'auto';QUAL.auto=q==='auto';
+  qualApply(QUAL.auto?(QUAL.soft?0:(/Android|iPhone|iPad/i.test(navigator.userAgent)?1:2)):+q);
+  const go=$('go');if(go){const w=document.createElement('div');w.style.cssText='margin-top:12px;font-size:14px;color:#cfc8b8';
+    w.innerHTML='<label>Jakość grafiki: <select id="qualSel" style="font:inherit;background:#1d1b18;color:#eee;border:1px solid #555;padding:4px 6px;border-radius:3px"><option value="auto">Automatyczna</option><option value="2">Wysoka</option><option value="1">Średnia</option><option value="0">Niska</option></select></label>'+
+      (QUAL.soft?'<p style="color:#e0a050;font-size:13px;max-width:34em;margin:10px auto 0">Uwaga: przeglądarka rysuje grafikę bez karty graficznej i gra może bardzo zwalniać. Włącz w ustawieniach przeglądarki „akcelerację sprzętową” (Chrome: Ustawienia → System → „Używaj akceleracji graficznej, gdy jest dostępna”) i uruchom ją ponownie.</p>':'');
+    go.insertAdjacentElement('afterend',w);const s=$('qualSel');s.value=q;s.onchange=()=>{localStorage.setItem('wzQual',s.value);QUAL.auto=s.value==='auto';if(!QUAL.auto)qualApply(+s.value);};}})();
+function qualTick(dt){if(!QUAL.auto||state!=='play')return;if(QUAL.cool>0){QUAL.cool-=dt;return;}QUAL.acc+=dt;QUAL.n++;
+  if(QUAL.acc>=4){const fps=QUAL.n/QUAL.acc;QUAL.acc=0;QUAL.n=0;QUAL.fps=fps;if(fps<24&&QUAL.lv>0){qualApply(QUAL.lv-1,'Gra zwalnia, więc obniżam jakość grafiki.');QUAL.cool=3;}}}
+
 /* ---------- input ---------- */
 const K={};let MX=innerWidth/2,MY=innerHeight/2,MD=false,usingTouch=false,JX=0,JY=0,JA=false,dist=12.5;
 addEventListener('keydown',e=>{K[e.code]=true;if(state==='talk'){dlgKey(e);return;}if(state==='card'&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('cardB').click();return;}if(state!=='play')return;if(e.code==='Tab'){e.preventDefault();}if(e.code==='KeyE'&&!e.repeat)tryUse();if((e.code==='KeyI'||e.code==='Tab')&&!e.repeat){invOpen()?hideInv():showInv(null);}if(e.code==='Escape')hideInv();if(e.code==='KeyR'&&P.eq.reka&&P.eq.reka.id==='dubeltowka'&&P.atkT<=0)reload(P.eq.reka);if(e.code==='KeyF')toggleLight();if(e.code==='KeyC')P.sneak=!P.sneak;});
@@ -2497,8 +2515,8 @@ loadFurn();
   catch(e){$('pt').textContent='Nie udało się wczytać: '+e.message;}})();
 $('go').onclick=()=>{audioInit();sfxPreload();$('load').classList.add('hide');$('hud').classList.remove('hide');$('bEd').classList.remove('hide');$('hint').classList.remove('hide');
   dayStart(true);};
-let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='cine'){cineTick(dt);if(CIN.scene){pixRender(CIN.scene,CIN.cam);requestAnimationFrame(loop);return;}}if(state==='edit')edTick(dt);else if(P&&state==='play')update(dt);else if(P){openingsTick(dt);P.mixer.update(dt);for(const z of Z)z.mixer.update(dt);npcTick(dt);lightsTick();if(state==='scene')sceneTick(dt);if(state==='talk'){holdLight(dt);if(!(HELD&&HELD.userData.gun))gripR();}if(HELD&&HELD.userData.gun)gunTick(dt);const p=P.root.position;cam.position.set(p.x,1+p.y*.6,p.z).addScaledVector(camOff,dist);cam.lookAt(p.x,1+p.y*.6,p.z);}
+let last=performance.now(),last0=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(typeof qualTick==='function')qualTick((t-last0)/1000);last0=t;if(state==='cine'){cineTick(dt);if(CIN.scene){pixRender(CIN.scene,CIN.cam);requestAnimationFrame(loop);return;}}if(state==='edit')edTick(dt);else if(P&&state==='play')update(dt);else if(P){openingsTick(dt);P.mixer.update(dt);for(const z of Z)z.mixer.update(dt);npcTick(dt);lightsTick();if(state==='scene')sceneTick(dt);if(state==='talk'){holdLight(dt);if(!(HELD&&HELD.userData.gun))gripR();}if(HELD&&HELD.userData.gun)gunTick(dt);const p=P.root.position;cam.position.set(p.x,1+p.y*.6,p.z).addScaledVector(camOff,dist);cam.lookAt(p.x,1+p.y*.6,p.z);}
   if(P&&S)bogTick(dt);
   if(state==='scene'&&SC){if(SC.k==='peep')bogPeepTick(0);else if(SC.k==='grab')bogGrabTick(0);else if(SC.k==='after')bogAfterTick(0);}
   if(window.__camAt){const c=__camAt;cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5]);}
