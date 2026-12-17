@@ -590,7 +590,7 @@ function holdLight(dt){const F=P.fing;if(!P.ua||!F)return;
     for(let d=0;d<=L+.15;d+=.02){const x=p.x+ux*d,z=p.z+uz*d;let inn=false;for(const b of OPQ)if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1){inn=true;break;}if(inn){hitd=d;break;}}
     const t=Math.max(Math.min(.18,L),Math.min(L,hitd-.07));o.x=p.x+ux*t;o.z=p.z+uz*t;}}
   torch.userData.lens.material.color.setScalar(flash.intensity>5?1:.2);}
-const self=new THREE.PointLight(0xa8b4d0,2.2,4.5,2);scene.add(self);
+const self=new THREE.PointLight(0xa8b4d0,3.4,5,1.6);scene.add(self);
 function newPlayer(){if(P)scene.remove(P.root);
   P=makeChar(['short02','male_casualsuit04','shoes02'],false);Object.assign(P,{hp:100,bat:100,light:false,sneak:false,run:false,atkT:0,hitDone:true,dead:false,food:80,water:75,bleed:false,wound:false,reopen:0,heal:0,clean:0,drunk:0,inv:/bron/.test(location.search)?[mk('latarka'),Object.assign(mk('dubeltowka'),{a:2}),mk('naboje',12)]:[],eq:{reka:null,glowa:null,tors:mk('u_marynarka'),nogi:mk('u_bojowki'),stopy:mk('u_trampki'),plecy:null}});P.hr=P.root.getObjectByName('hand_r');{P.root.updateMatrixWorld(true);const s=new THREE.Vector3();if(P.hr)P.hr.getWorldScale(s);P.hsc=s.x||1;}HELD=null;setHeld();eqBuild();eqVisual();hideInv();SRCH=null;WORK=null;play(P,'idle',0);}
 
@@ -2427,7 +2427,7 @@ function postInit(){const ext=R.extensions;POST.ok=!!(ext.has('EXT_color_buffer_
   const vs='varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}';
   POST.bm=new THREE.ShaderMaterial({uniforms:{tS:{value:null},dir:{value:new THREE.Vector2()},bright:{value:0}},vertexShader:vs,depthTest:false,depthWrite:false,
     fragmentShader:`uniform sampler2D tS;uniform vec2 dir;uniform float bright;varying vec2 vU;
-vec3 pick(vec2 u){vec3 c=texture2D(tS,u).rgb;if(bright>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(1.1,2.6,l);}return c;}
+vec3 pick(vec2 u){vec3 c=texture2D(tS,u).rgb;if(bright>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(2.4,6.,l);}return c;}
 void main(){vec3 s=pick(vU)*.227;s+=(pick(vU+dir*1.384)+pick(vU-dir*1.384))*.316;s+=(pick(vU+dir*3.23)+pick(vU-dir*3.23))*.07;gl_FragColor=vec4(s,1.);}`});
   POST.mat=new THREE.ShaderMaterial({uniforms:{tC:{value:null},tB:{value:null},bloom:{value:.6},exp:{value:1.15},time:{value:0},res:{value:new THREE.Vector2(1,1)},vig:{value:.22},grain:{value:.03}},vertexShader:vs,depthTest:false,depthWrite:false,
     fragmentShader:`uniform sampler2D tC,tB;uniform float bloom,exp,time,vig,grain;uniform vec2 res;varying vec2 vU;
@@ -2451,7 +2451,7 @@ function postRender(sc,cm){if(POST.ok===null)postInit();if(!POST.ok||QUAL.lv===0
   const bw=POST.b1.width,bh=POST.b1.height,useB=QUAL.lv>=2;
   if(useB){POST.q.material=POST.bm;POST.bm.uniforms.tS.value=POST.rt.texture;POST.bm.uniforms.bright.value=1;POST.bm.uniforms.dir.value.set(1/bw,0);R.setRenderTarget(POST.b1);R.render(POST.qs,POST.qc);
     POST.bm.uniforms.tS.value=POST.b1.texture;POST.bm.uniforms.bright.value=0;POST.bm.uniforms.dir.value.set(0,1/bh);R.setRenderTarget(POST.b2);R.render(POST.qs,POST.qc);}
-  POST.q.material=POST.mat;const u=POST.mat.uniforms;u.tC.value=POST.rt.texture;u.tB.value=POST.b2.texture;u.bloom.value=useB?.55:0;u.exp.value=R.toneMappingExposure;u.time.value=(POST.t+=.0167);u.res.value.set(w,h);
+  POST.q.material=POST.mat;const u=POST.mat.uniforms;u.tC.value=POST.rt.texture;u.tB.value=POST.b2.texture;u.bloom.value=useB?.4:0;u.exp.value=R.toneMappingExposure;u.time.value=(POST.t+=.0167);u.res.value.set(w,h);
   R.setRenderTarget(null);R.render(POST.qs,POST.qc);R.toneMapping=tm;}
 
 /* ---------- input ---------- */
@@ -2508,7 +2508,7 @@ function update(dt){const p=P.root.position;
     statTick(dt,run);searchTick(dt,ml>0);if(P.light){P.bat=Math.max(0,P.bat-dt/5);if(P.bat<=0){P.light=false;log('Latarka gaśnie. Zostajesz w ciemności.');}}}
   // flashlight
   const fy=P.root.rotation.y,fx=Math.sin(fy),fz=Math.cos(fy);flash.position.set(p.x+fx*.3,1.15+p.y,p.z+fz*.3);flash.target.position.set(p.x+fx*3.2,p.y,p.z+fz*3.2);
-  let fi=P.light?55:0;if(P.light&&P.bat<15&&Math.random()<.08)fi*=Math.random()*.5;flash.intensity+=(fi-flash.intensity)*Math.min(1,dt*20);self.position.set(p.x,1.6,p.z);
+  let fi=P.light?55:0;if(P.light&&P.bat<15&&Math.random()<.08)fi*=Math.random()*.5;flash.intensity+=(fi-flash.intensity)*Math.min(1,dt*20);self.position.set(p.x,2.5,p.z);
   // lamp flicker
   for(const l of LAMPS){l.L.intensity=S&&(!S.power||S.tod==='day')?0:Math.random()<.03?rnd(2,8):22;l.bulb.material.color.setHex(l.L.intensity<10?0x553311:0xffb060);}
   // zombies
